@@ -51,13 +51,13 @@ type Raft struct {
 	me    int                 // This peer's index into peers[]
 	dead  int32               // Set by Kill()
 
-	""" Your data here (3A, 3B).
+	/* Your data here (3A, 3B).
 	// Look at the paper's Figure 2 for a description of what
 	// state a Raft server must maintain.
 	1. Persistent State on all servers
 	2. Volatile tstae on all server
 	3. Volatile state on Leaders
-	"""
+	*/
 	state State // 1.1 current role
 	currentTerm int // 1.2 current term index
 	voteTo int // 1.2 who vote to 
@@ -101,17 +101,51 @@ func stateIsLNoLock(s State) bool {
 // Field names must start with capital letters!
 type RequestVoteArgs struct {
 	// Your data here (3A, 3B).
+
+	// 1.3 RequestVote RPC return
+	Term int // candidate's term
+	CandidateId  int // candidate's peers index
+	LastLogIndex int // candidates's last log index
+	LastLogTerm  int // candidates's last log term
 }
 
 // Example RequestVote RPC reply structure.
 // Field names must start with capital letters!
 type RequestVoteReply struct {
 	// Your data here (3A).
+	// 1.3 RequestVote RPC return
+	Term        int  // reciever's current term
+	VoteGranted bool // wheather to vote to this candidate
 }
 
 // Example RequestVote RPC handler.
 func (rf *Raft) RequestVote(args *RequestVoteArgs, reply *RequestVoteReply) {
 	// Your code here (3A, 3B).
+	// 1.3 
+	// lock on 
+	rf.mu.Lock()
+	defer rf.mu.Unlock()
+
+	// current term is set as reply's term
+	reply.Term = rf.currentTerm
+	reply.grantVote = false
+
+	// if smaller term -> reject
+	if args.Term < rf.currentTerm {
+		return 
+	}
+
+	// if bigger term -> accect, update CurrentT, clear GrantV
+	if args.Term > rf.currentTerm {
+		rf.currentTerm = args.Term
+		rf.voteTo = -1
+	}
+	// no vote made in this term
+	if rf.voteTo == -1 || rf.voteTo == args.CandidateId {
+		rf.voteTo == args.CandidateId
+		reply.grantVote = true
+	} // reply term is kept as currentTerm
+
 }
 
 // Example code to send a RequestVote RPC to a server.
@@ -207,9 +241,13 @@ func Make(peers []*labrpc.ClientEnd, me int, applyCh chan ApplyMsg) *Raft {
 	rf.me = me
 
 	// Your initialization code here (3A, 3B).
+	// 1.3 initialized as not voted yet == -1
+	rf.votedFor = -1
 
 	// start ticker goroutine to start elections.
 	go rf.ticker()
 
 	return rf
 }
+
+ 

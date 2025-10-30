@@ -59,8 +59,8 @@ type Raft struct {
 	3. Volatile state on Leaders
 	"""
 	state State // 1.1 current role
-	currentTerm int
-	voteTo int
+	currentTerm int // 1.2 current term index
+	voteTo int // 1.2 who vote to 
 
 	applyCh chan ApplyMsg // tester channle
 	
@@ -75,10 +75,10 @@ func (rf *Raft) GetState() (int, bool) {
 	rf.mu.Lock()
 	defer rf.mu.Unlock()
 
-	// 0 as example
-	term := 0
+	// 1.2
+	term := rf.currentTerm
 	currentRole := rf.state
-	isCurrentL := stateIsLNoLock(currentRole)
+	isCurrentL := (rf.state == Leader) //1.2
 
 	if isCurrentL {
 		return term, true
@@ -94,6 +94,8 @@ func stateIsLNoLock(s State) bool {
 	}
 	return false
 }
+
+
 
 // Example RequestVote RPC arguments structure.
 // Field names must start with capital letters!

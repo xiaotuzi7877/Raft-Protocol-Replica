@@ -19,6 +19,8 @@ package raft
 import (
 	"sync"
 	"sync/atomic"
+	"time"
+	"math/rand"
 
 	"cs351/labrpc"
 )
@@ -34,6 +36,14 @@ type ApplyMsg struct {
 	CommandIndex int
 }
 
+//1.1 enable GetState()
+type State int
+const (
+	Follower State = iota
+	Candidate
+	Leader
+)
+
 // A Go object implementing a single Raft peer.
 type Raft struct {
 	mu    sync.Mutex          // Lock to protect shared access to this peer's state
@@ -41,20 +51,48 @@ type Raft struct {
 	me    int                 // This peer's index into peers[]
 	dead  int32               // Set by Kill()
 
-	// Your data here (3A, 3B).
+	""" Your data here (3A, 3B).
 	// Look at the paper's Figure 2 for a description of what
 	// state a Raft server must maintain.
+	1. Persistent State on all servers
+	2. Volatile tstae on all server
+	3. Volatile state on Leaders
+	"""
+	state State // 1.1 current role
+	currentTerm int
+	voteTo int
+
+	applyCh chan ApplyMsg // tester channle
+	
+	electionTimeout time.Time
 
 }
 
 // Return currentTerm and whether this server
 // believes it is the leader.
 func (rf *Raft) GetState() (int, bool) {
-	var term int
-	var isleader bool
-	// Your code here (3A).
+	// 1.1 add lock due to asyn!
+	rf.mu.Lock()
+	defer rf.mu.Unlock()
 
-	return term, isleader
+	// 0 as example
+	term := 0
+	currentRole := rf.state
+	isCurrentL := stateIsLNoLock(currentRole)
+
+	if isCurrentL {
+		return term, true
+	}
+	return term, false
+}
+
+// 1.1 HF 
+// for rf var, data race require LOCK!!
+func stateIsLNoLock(s State) bool {
+	if s == Leader {
+		return true
+	}
+	return false
 }
 
 // Example RequestVote RPC arguments structure.

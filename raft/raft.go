@@ -66,7 +66,7 @@ type Raft struct {
 	applyCh chan ApplyMsg // tester channle
 	
 	// 1.3 heartbeat control
-	electionTimeout time.Time
+	electionDeadline time.Time
 	HBinterval time.Duration 
 
 }
@@ -80,7 +80,7 @@ func (rf *Raft) GetState() (int, bool) {
 
 	// 1.2
 	term := rf.currentTerm
-	currentRole := rf.state
+	// currentRole := rf.state （not used yet)
 	isCurrentL := (rf.state == Leader) //1.2
 
 	if isCurrentL {
@@ -118,7 +118,7 @@ type RequestVoteReply struct {
 	// Your data here (3A).
 	// 1.3 RequestVote RPC return
 	Term        int  // reciever's current term
-	VoteGranted bool // wheather to vote to this candidate
+	GrantVote bool // wheather to vote to this candidate
 }
 
 // Example RequestVote RPC handler.
@@ -131,7 +131,7 @@ func (rf *Raft) RequestVote(args *RequestVoteArgs, reply *RequestVoteReply) {
 
 	// current term is set as reply's term
 	reply.Term = rf.currentTerm
-	reply.grantVote = false
+	reply.GrantVote = false
 
 	// if smaller term -> reject
 	if args.Term < rf.currentTerm {
@@ -143,12 +143,12 @@ func (rf *Raft) RequestVote(args *RequestVoteArgs, reply *RequestVoteReply) {
 		rf.currentTerm = args.Term
 		// 1.4 add logic: if term bigger -> become follower
 		rf.state = Follower
-		rf.votedFor = -1
+		rf.voteTo = -1
 	}
 	// no vote made in this term
-	if rf.votedFor == -1 || rf.votedFor == args.CandidateId {
-		rf.votedFor == args.CandidateId
-		reply.grantVote = true
+	if rf.voteTo == -1 || rf.voteTo == args.CandidateId {
+		rf.voteTo = args.CandidateId
+		reply.GrantVote = true
 
 		// 1.4 reset timeout election
 		rf.resetElectionDeadline()
@@ -196,9 +196,12 @@ func (rf *Raft) sendRequestVote(server int, args *RequestVoteArgs, reply *Reques
 // term. The third return value is true if this server believes it is
 // the leader.
 func (rf *Raft) Start(command interface{}) (int, int, bool) {
+	rf.mu.Lock()
+	defer rf.mu.Unlock()
+
 	index := -1
-	term := -1
-	isLeader := true
+	term := rf.currentTerm
+	isLeader := (rf.state == Leader)
 
 	// Your code here (3B).
 
@@ -251,7 +254,7 @@ func (rf *Raft) startElectionLocked() {
 	// term +1  → candidate → vote myself
 	rf.currentTerm++
 	rf.state = Candidate
-	rf.votedFor = rf.me
+	rf.voteTo = rf.me
 	rf.resetElectionDeadline() // reset
 
 	termAtStart := rf.currentTerm
@@ -290,11 +293,11 @@ func (rf *Raft) startElectionLocked() {
 			if r.Term > rf.currentTerm {
 				rf.currentTerm = r.Term
 				rf.state = Follower
-				rf.votedFor = -1
+				rf.voteTo = -1
 				rf.resetElectionDeadline()
 				return
 			}
-			if r.VoteGranted {
+			if r.GrantVote {
 				votes++
 				// majority →  Leader
 				if rf.state == Candidate && votes >= need {
@@ -351,7 +354,7 @@ func (rf *Raft) AppendEntries(args *AppendEntriesArgs, reply *AppendEntriesReply
 func (rf *Raft) leaderHeartbeats(term int) {
 	// if leader not same term
 	for {
-		time.Sleep(rf.heartbeatInterval)
+		time.Sleep(rf.HBinterval)
 
 		rf.mu.Lock()
 		// stop sending Heartbeat
@@ -384,7 +387,7 @@ func (rf *Raft) leaderHeartbeats(term int) {
 				if r.Term > rf.currentTerm {
 					rf.currentTerm = r.Term
 					rf.state = Follower
-					rf.votedFor = -1
+					rf.voteTo = -1
 					rf.resetElectionDeadline()
 					return
 				}
@@ -409,17 +412,14 @@ func Make(peers []*labrpc.ClientEnd, me int, applyCh chan ApplyMsg) *Raft {
 
 	// Your initialization code here (3A, 3B).
 	// 1.3 initialized as not voted yet == -1
-	rf.votedFor = -1
+	rf.voteTo = -1
 	// 1.4 
 	rf.state = Follower
 	rf.currentTerm = 0
 
-	// start ticker goroutine to start elections.
-	go rf.ticker()
-
 	// 1.4 set heartbeat
 	rf.HBinterval = 130 * time.Millisecond
-	rf.resetElectionDeadline
+	rf.resetElectionDeadline()
 
 	// 1.4 check election needed?
 	go rf.ticker()

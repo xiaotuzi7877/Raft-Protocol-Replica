@@ -69,6 +69,9 @@ type Raft struct {
 	electionDeadline time.Time
 	HBinterval time.Duration 
 
+	// 1.5 Log
+	log []logEntry
+
 }
 
 // Return currentTerm and whether this server
@@ -145,6 +148,19 @@ func (rf *Raft) RequestVote(args *RequestVoteArgs, reply *RequestVoteReply) {
 		rf.state = Follower
 		rf.voteTo = -1
 	}
+
+	// 1.5 check update log information
+	myIdx, myTerm := rf.lastLogIndexTerm()
+	cUpToDate := false
+	if args.LastLogTerm > myTerm {
+		cUpToDate = true
+	} else if args.LastLogTerm == myTerm && args.LastLogIndex >= myIdx {
+		cUpToDate = true
+	} else {
+		// candidate with old log info -> not vote
+		cUpToDate = false
+	}
+
 	// no vote made in this term
 	if rf.voteTo == -1 || rf.voteTo == args.CandidateId {
 		rf.voteTo = args.CandidateId
@@ -264,6 +280,9 @@ func (rf *Raft) startElectionLocked() {
 	// vote myself
 	votes := 1
 
+	// 1.4 attain log
+	myIdx, myTerm := rf.lastLogIndexTerm()
+
 	// send RequestVote
 	for peer := 0; peer < numPeers; peer++ {
 		if peer == rf.me {
@@ -308,6 +327,9 @@ func (rf *Raft) startElectionLocked() {
 				}
 			}
 		}(peer, args, reply)
+
+		
+
 	}
 }
 
@@ -437,5 +459,16 @@ func randomizedElectionTimeout() time.Duration {
 func (rf *Raft) resetElectionDeadline() {
 	// no lock 
 	rf.electionDeadline = time.Now().Add(randomizedElectionTimeout())
+}
+
+// 1.5 HP: get lasted log information
+func (rf *Raft) lastLogIndexTerm() (int, int) {
+	n := len(rf.log)
+	if n == 0 {
+		return 0, 0
+	}
+	lastIdx := n 
+	lastTerm := rf.log[n-1].Term
+	return lastIdx, lastTerm
 }
  

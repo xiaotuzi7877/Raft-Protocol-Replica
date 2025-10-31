@@ -149,10 +149,15 @@ func (rf *Raft) RequestVote(args *RequestVoteArgs, reply *RequestVoteReply) {
 
 	// if bigger term -> accect, update CurrentT, clear GrantV
 	if args.Term > rf.currentTerm {
+		/* updated by 1.6 with follower lock logic
 		rf.currentTerm = args.Term
 		// 1.4 add logic: if term bigger -> become follower
 		rf.state = Follower
 		rf.voteTo = -1
+		*/
+
+		// 1.6 
+		rf.becomeFollowerLocked(args.Term)
 	}
 
 	// 1.5 check update log information
@@ -320,10 +325,14 @@ func (rf *Raft) startElectionLocked() {
 			}
 			// larger term from others
 			if r.Term > rf.currentTerm {
+				/* udpdate by 1.6 using general lock
 				rf.currentTerm = r.Term
 				rf.state = Follower
 				rf.voteTo = -1
 				rf.resetElectionDeadline()
+				*/
+
+				rf.becomeFollowerLocked(r.Term)
 				return
 			}
 			if r.GrantVote {
@@ -331,6 +340,9 @@ func (rf *Raft) startElectionLocked() {
 				// majority →  Leader
 				if rf.state == Candidate && votes >= need {
 					rf.state = Leader
+					// 1.6 send HB to each other now!
+					rf.sendHeartbeatsOnceLocked()
+					
 					// start HB 
 					termAtWin := rf.currentTerm
 					go rf.leaderHeartbeats(termAtWin)
@@ -372,7 +384,12 @@ func (rf *Raft) AppendEntries(args *AppendEntriesArgs, reply *AppendEntriesReply
 
 	// bigger term: accept and update 
 	if args.Term > rf.currentTerm {
-		rf.currentTerm = args.Term
+
+		//rf.currentTerm = args.Term (updated by 1.6)
+
+		// 1.6
+		rf.becomeFollowerLocked(args.Term)
+
 	}
 	// become follower as soon as recieve HB
 	rf.state = Follower
@@ -417,10 +434,14 @@ func (rf *Raft) leaderHeartbeats(term int) {
 
 				// recieve great term -> degrade
 				if r.Term > rf.currentTerm {
+					/* update by 1.6 using general Lock
 					rf.currentTerm = r.Term
 					rf.state = Follower
 					rf.voteTo = -1
 					rf.resetElectionDeadline()
+					*/
+					rf.becomeFollowerLocked(r.Term)
+
 					return
 				}
 				
@@ -482,4 +503,49 @@ func (rf *Raft) lastLogIndexTerm() (int, int) {
 	lastTerm := rf.log[n-1].Term
 	return lastIdx, lastTerm
 }
- 
+
+// 1.6 Onlock the follower -> only when bigger term to update
+func (rf *Raft) becomeFollowerLocked(term int) {
+	if term > rf.currentTerm {
+		rf.currentTerm = term
+	}
+	rf.state = Follower
+	rf.voteTo = -1
+	rf.resetElectionDeadline()
+}
+
+
+// 1.6 Sent heartbeat when become leader
+func (rf *Raft) sendHeartbeatsOnceLocked() {
+	// send heartbeat
+    term := rf.currentTerm
+    leaderId := rf.me
+
+    for peer := 0; peer < len(rf.peers); peer++ {
+        if peer == leaderId {
+            continue
+        }
+
+        args := &AppendEntriesArgs{
+            Term:     term,
+            LeaderId: leaderId,
+        }
+        reply := &AppendEntriesReply{}
+
+		// go routine for new term
+        go func(p int) {
+            ok := rf.sendAppendEntries(p, args, reply)
+            if ok {
+                // unlock for scyn
+                rf.mu.Lock()
+                defer rf.mu.Unlock()
+
+                if reply.Term > rf.currentTerm {
+                    rf.currentTerm = reply.Term
+                    rf.state = Follower
+                    rf.voteTo = -1
+                }
+            }
+        }(peer)
+    }
+}

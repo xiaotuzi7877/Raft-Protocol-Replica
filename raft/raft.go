@@ -20,6 +20,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+
 	"math/rand"
 
 	"cs351/labrpc"
@@ -64,7 +65,9 @@ type Raft struct {
 
 	applyCh chan ApplyMsg // tester channle
 	
+	// 1.3 heartbeat control
 	electionTimeout time.Time
+	HBinterval time.Duration 
 
 }
 
@@ -138,12 +141,17 @@ func (rf *Raft) RequestVote(args *RequestVoteArgs, reply *RequestVoteReply) {
 	// if bigger term -> accect, update CurrentT, clear GrantV
 	if args.Term > rf.currentTerm {
 		rf.currentTerm = args.Term
-		rf.voteTo = -1
+		// 1.4 add logic: if term bigger -> become follower
+		rf.state = Follower
+		rf.votedFor = -1
 	}
 	// no vote made in this term
-	if rf.voteTo == -1 || rf.voteTo == args.CandidateId {
-		rf.voteTo == args.CandidateId
+	if rf.votedFor == -1 || rf.votedFor == args.CandidateId {
+		rf.votedFor == args.CandidateId
 		reply.grantVote = true
+
+		// 1.4 reset timeout election
+		rf.resetElectionDeadline()
 	} // reply term is kept as currentTerm
 
 }
@@ -225,6 +233,165 @@ func (rf *Raft) ticker() {
 		// be started and to randomize sleeping time using
 		// time.Sleep().
 
+		// 1.4 timeout election raised
+		time.Sleep(25 * time.Millisecond) // small time interval check
+
+		rf.mu.Lock()
+		// only non-Leader triggle timeout election
+		if rf.state != Leader && time.Now().After(rf.electionDeadline) {
+			rf.startElectionLocked()
+		}
+		rf.mu.Unlock()
+
+	}
+}
+
+// 1.4 HP: election fulfill (only under locked)
+func (rf *Raft) startElectionLocked() {
+	// term +1  → candidate → vote myself
+	rf.currentTerm++
+	rf.state = Candidate
+	rf.votedFor = rf.me
+	rf.resetElectionDeadline() // reset
+
+	termAtStart := rf.currentTerm
+	numPeers := len(rf.peers)
+	need := numPeers/2 + 1 // majority calculation
+
+	// vote myself
+	votes := 1
+
+	// send RequestVote
+	for peer := 0; peer < numPeers; peer++ {
+		if peer == rf.me {
+			continue
+		}
+		args := &RequestVoteArgs{
+			Term:        termAtStart,
+			CandidateId: rf.me,
+		}
+		reply := &RequestVoteReply{}
+
+		// initiate goroutine for each RPC 
+		go func(server int, a *RequestVoteArgs, r *RequestVoteReply) {
+			ok := rf.sendRequestVote(server, a, r)
+			if !ok {
+				return
+			}
+
+			rf.mu.Lock()
+			defer rf.mu.Unlock()
+
+			// term changed -> term cancled
+			if rf.currentTerm != termAtStart {
+				return
+			}
+			// larger term from others
+			if r.Term > rf.currentTerm {
+				rf.currentTerm = r.Term
+				rf.state = Follower
+				rf.votedFor = -1
+				rf.resetElectionDeadline()
+				return
+			}
+			if r.VoteGranted {
+				votes++
+				// majority →  Leader
+				if rf.state == Candidate && votes >= need {
+					rf.state = Leader
+					// start HB 
+					termAtWin := rf.currentTerm
+					go rf.leaderHeartbeats(termAtWin)
+				}
+			}
+		}(peer, args, reply)
+	}
+}
+
+// 1.4 AppendEntries Heartbeat RPC
+type AppendEntriesArgs struct {
+	Term     int
+	LeaderId int
+}
+
+type AppendEntriesReply struct {
+	Term    int
+	Success bool
+}
+
+func (rf *Raft) sendAppendEntries(server int, args *AppendEntriesArgs, reply *AppendEntriesReply) bool {
+	return rf.peers[server].Call("Raft.AppendEntries", args, reply)
+}
+
+func (rf *Raft) AppendEntries(args *AppendEntriesArgs, reply *AppendEntriesReply) {
+	rf.mu.Lock()
+	defer rf.mu.Unlock()
+
+	reply.Term = rf.currentTerm
+	reply.Success = false
+
+	// smaller term: reject
+	if args.Term < rf.currentTerm {
+		return
+	}
+
+	// bigger term: accept and update 
+	if args.Term > rf.currentTerm {
+		rf.currentTerm = args.Term
+	}
+	// become follower as soon as recieve HB
+	rf.state = Follower
+	rf.resetElectionDeadline()
+
+	reply.Term = rf.currentTerm
+	reply.Success = true
+}
+
+// 1.4 HP: track term change 
+func (rf *Raft) leaderHeartbeats(term int) {
+	// if leader not same term
+	for {
+		time.Sleep(rf.heartbeatInterval)
+
+		rf.mu.Lock()
+		// stop sending Heartbeat
+		if rf.state != Leader || rf.currentTerm != term || rf.killed() {
+			rf.mu.Unlock()
+			return
+		}
+
+		// sending Heartbeats to other peers
+		numPeers := len(rf.peers)
+		for peer := 0; peer < numPeers; peer++ {
+			if peer == rf.me {
+				continue
+			}
+			args := &AppendEntriesArgs{
+				Term:     rf.currentTerm,
+				LeaderId: rf.me,
+			}
+			reply := &AppendEntriesReply{}
+
+			go func(server int, a *AppendEntriesArgs, r *AppendEntriesReply) {
+				ok := rf.sendAppendEntries(server, a, r)
+				if !ok {
+					return
+				}
+				rf.mu.Lock()
+				defer rf.mu.Unlock()
+
+				// recieve great term -> degrade
+				if r.Term > rf.currentTerm {
+					rf.currentTerm = r.Term
+					rf.state = Follower
+					rf.votedFor = -1
+					rf.resetElectionDeadline()
+					return
+				}
+				
+			}(peer, args, reply)
+		}
+		rf.mu.Unlock()
 	}
 }
 
@@ -243,11 +410,32 @@ func Make(peers []*labrpc.ClientEnd, me int, applyCh chan ApplyMsg) *Raft {
 	// Your initialization code here (3A, 3B).
 	// 1.3 initialized as not voted yet == -1
 	rf.votedFor = -1
+	// 1.4 
+	rf.state = Follower
+	rf.currentTerm = 0
 
 	// start ticker goroutine to start elections.
+	go rf.ticker()
+
+	// 1.4 set heartbeat
+	rf.HBinterval = 130 * time.Millisecond
+	rf.resetElectionDeadline
+
+	// 1.4 check election needed?
 	go rf.ticker()
 
 	return rf
 }
 
+// 1.4 HP random timeout Election & reset func
+func randomizedElectionTimeout() time.Duration {
+	rand.Seed(time.Now().UnixNano())
+	// 750~1050ms > 120ms prevent tricking
+	return time.Duration(750+rand.Intn(301)) * time.Millisecond
+}
+
+func (rf *Raft) resetElectionDeadline() {
+	// no lock 
+	rf.electionDeadline = time.Now().Add(randomizedElectionTimeout())
+}
  

@@ -69,14 +69,14 @@ type Raft struct {
 	currentTerm int // 1.2 current term index
 	voteTo int // 1.2 who vote to 
 
-	applyCh chan ApplyMsg // tester channle
+	//applyCh chan ApplyMsg // tester channle
 	
 	// 1.3 heartbeat control
 	electionDeadline time.Time
 	HBinterval time.Duration 
 
 	// 1.5 Log
-	log []logEntry
+	log []LogEntry
 
 }
 
@@ -169,7 +169,7 @@ func (rf *Raft) RequestVote(args *RequestVoteArgs, reply *RequestVoteReply) {
 
 	// no vote made in this term 
 	// update in 1.4: only vote when not vote yet / vote to it and vote when candidate is not older term
-	if rf.voteTo == -1 || rf.voteTo == args.CandidateId && cUpToDate {
+	if rf.voteTo == -1 || (rf.voteTo == args.CandidateId && cUpToDate) {
 		rf.voteTo = args.CandidateId
 		reply.GrantVote = true
 
@@ -441,6 +441,7 @@ func Make(peers []*labrpc.ClientEnd, me int, applyCh chan ApplyMsg) *Raft {
 	rf := &Raft{}
 	rf.peers = peers
 	rf.me = me
+	// 1.5 debug: reserve for 1B
 
 	// Your initialization code here (3A, 3B).
 	// 1.3 initialized as not voted yet == -1

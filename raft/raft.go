@@ -24,7 +24,49 @@ import (
 	"math/rand"
 
 	"cs351/labrpc"
+
+	// debug
+	"fmt"
+	"log"
+	"os"
 )
+
+// ===== Debug logger =====
+const Debug = true
+
+const (
+    DBG_VOTE = true  // vote/election
+    DBG_LEAD = true  // become/lose leader
+    DBG_TIMR = true  // timeout
+    DBG_RPC  = true  // RPC 
+    DBG_HB   = true  // HB
+    DBG_LOG  = true  // log compare
+    DBG_WARN = true  // warning messg
+)
+
+var raftLogger *log.Logger
+
+func init() {
+    if Debug && raftLogger == nil {
+        raftLogger = log.New(os.Stdout, "", 0) 
+    }
+}
+
+func DPrintf(tag string, format string, a ...interface{}) {
+    if !Debug || raftLogger == nil {
+        return
+    }
+    now := time.Now().Format("15:04:05.000")
+    raftLogger.Printf("[%s] %-5s %s", now, tag, fmt.Sprintf(format, a...))
+}
+
+
+
+
+
+
+
+
 
 // As each Raft peer becomes aware that successive log entries are
 // committed, the peer should send an ApplyMsg to the service (or
@@ -142,8 +184,20 @@ func (rf *Raft) RequestVote(args *RequestVoteArgs, reply *RequestVoteReply) {
 	reply.Term = rf.currentTerm
 	reply.GrantVote = false
 
+	//debug
+	if DBG_VOTE || DBG_RPC {
+		DPrintf("VOTE", "S%d <- S%d RV args: T=%d last=(%d,%d) localT=%d voteTo=%d",
+			rf.me, args.CandidateId, args.Term, args.LastLogIndex, args.LastLogTerm, rf.currentTerm, rf.voteTo)
+	}
+、
+
 	// if smaller term -> reject
 	if args.Term < rf.currentTerm {
+		//debug
+		if DBG_VOTE {
+			DPrintf("VOTE", "S%d reject S%d: smaller term %d < %d",
+				rf.me, args.CandidateId, args.Term, rf.currentTerm)
+		}
 		return 
 	}
 
@@ -156,8 +210,15 @@ func (rf *Raft) RequestVote(args *RequestVoteArgs, reply *RequestVoteReply) {
 		rf.voteTo = -1
 		*/
 
+		// debug：
+		if DBG_VOTE {
+			DPrintf("VOTE", "S%d updates term: %d -> %d due to RV from S%d",
+				rf.me, rf.currentTerm, args.Term, args.CandidateId)
+		}
+
 		// 1.6 
 		rf.becomeFollowerLocked(args.Term)
+		reply.Term = rf.currentTerm
 	}
 
 	// 1.5 check update log information
@@ -165,11 +226,27 @@ func (rf *Raft) RequestVote(args *RequestVoteArgs, reply *RequestVoteReply) {
 	cUpToDate := false
 	if args.LastLogTerm > myTerm {
 		cUpToDate = true
-	} else if args.LastLogTerm == myTerm && args.LastLogIndex >= myIdx {
+		if DBG_LOG {
+		DPrintf("LOG", "S%d RV compare: cand(last=%d,%d) vs mine(%d,%d) -> cUpToDate=%v",
+			rf.me, args.LastLogIndex, args.LastLogTerm, myIdx, myTerm, cUpToDate)
+	}
+	} else if (args.LastLogTerm == myTerm) && (args.LastLogIndex >= myIdx) {
 		cUpToDate = true
+		rf.resetElectionDeadline()
+		// debug
+		if DBG_VOTE {
+			DPrintf("VOTE", "S%d grants vote to S%d at T=%d, reset election deadline=%v",
+				rf.me, args.CandidateId, rf.currentTerm, rf.electionDeadline)
+		}		
 	} else {
 		// candidate with old log info -> not vote
 		cUpToDate = false
+
+		// debug:
+		if DBG_VOTE {
+			DPrintf("VOTE", "S%d keeps voteTo=%d, upToDate=%v -> reject S%d",
+				rf.me, rf.voteTo, upToDate, args.CandidateId)
+		}
 	}
 
 	// no vote made in this term 
@@ -270,6 +347,12 @@ func (rf *Raft) ticker() {
 		rf.mu.Lock()
 		// only non-Leader triggle timeout election
 		if rf.state != Leader && time.Now().After(rf.electionDeadline) {
+			// debug information
+			if DBG_TIMR {
+				DPrintf("TIMR", "S%d election timeout at T%d (deadline=%v) -> start election",
+					rf.me, rf.currentTerm, rf.electionDeadline)
+			}
+
 			rf.startElectionLocked()
 		}
 		rf.mu.Unlock()
@@ -295,6 +378,12 @@ func (rf *Raft) startElectionLocked() {
 	// 1.4 attain log
 	myIdx, myTerm := rf.lastLogIndexTerm()
 
+	// Debug
+	if DBG_VOTE || DBG_LOG {
+		DPrintf("VOTE", "S%d start election T=%d need=%d last=(idx=%d,term=%d)",
+			rf.me, termAtStart, need, myIdx, myTerm)
+	}
+
 	// send RequestVote
 	for peer := 0; peer < numPeers; peer++ {
 		if peer == rf.me {
@@ -309,10 +398,21 @@ func (rf *Raft) startElectionLocked() {
 		}
 		reply := &RequestVoteReply{}
 
+		// debug:
+		if DBG_RPC {
+			DPrintf("RPC", "S%d -> S%d RequestVote send T=%d last=(%d,%d)",
+				rf.me, peer, termAtStart, myIdx, myTerm)
+		}
+
 		// initiate goroutine for each RPC 
 		go func(server int, a *RequestVoteArgs, r *RequestVoteReply) {
 			ok := rf.sendRequestVote(server, a, r)
 			if !ok {
+				// debug:
+				if DBG_RPC {
+					DPrintf("RPC", "S%d <- S%d RequestVote timeout/no-reply T=%d",
+						rf.me, server, a.Term)
+				}
 				return
 			}
 
@@ -321,8 +421,14 @@ func (rf *Raft) startElectionLocked() {
 
 			// term changed -> term cancled
 			if rf.currentTerm != termAtStart {
+				// debug:
+				if DBG_VOTE {
+					DPrintf("VOTE", "S%d drop stale vote from S%d: localT=%d argT=%d",
+						rf.me, server, rf.currentTerm, a.Term)
+				}
 				return
 			}
+
 			// larger term from others
 			if r.Term > rf.currentTerm {
 				/* udpdate by 1.6 using general lock
@@ -332,20 +438,45 @@ func (rf *Raft) startElectionLocked() {
 				rf.resetElectionDeadline()
 				*/
 
+				// debug:
+				if DBG_VOTE {
+					DPrintf("VOTE", "S%d sees higher T=%d from S%d (rv-reply) -> Follower",
+						rf.me, r.Term, server)
+				}
+
 				rf.becomeFollowerLocked(r.Term)
 				return
 			}
 			if r.GrantVote {
 				votes++
+
+				// debug:
+				if DBG_VOTE {
+					DPrintf("VOTE", "S%d got VOTE from S%d at T=%d (votes=%d/%d)",
+						rf.me, server, rf.currentTerm, votes, need)
+				}
+
 				// majority →  Leader
 				if rf.state == Candidate && votes >= need {
 					rf.state = Leader
+
+					// Debug:
+					if DBG_LEAD {
+						DPrintf("LEAD", "S%d achieved majority at T=%d -> Leader (votes=%d)",
+							rf.me, rf.currentTerm, votes)
+					}
+
 					// 1.6 send HB to each other now!
 					rf.sendHeartbeatsOnceLocked()
-					
+
 					// start HB 
 					termAtWin := rf.currentTerm
 					go rf.leaderHeartbeats(termAtWin)
+				}
+			} else {  // Debug logic: if not vote
+				if DBG_VOTE {
+					DPrintf("VOTE", "S%d got REJECT from S%d at T=%d (reply.Term=%d)",
+						rf.me, server, rf.currentTerm, r.Term)
 				}
 			}
 		}(peer, args, reply)
@@ -474,6 +605,12 @@ func Make(peers []*labrpc.ClientEnd, me int, applyCh chan ApplyMsg) *Raft {
 	// 1.4 set heartbeat
 	rf.HBinterval = 130 * time.Millisecond
 	rf.resetElectionDeadline()
+
+	// debug
+	if DBG_TIMR {
+		DPrintf("TIMR", "S%d init: state=%v term=%d voteTo=%d HBT=%v nextElection=%v",
+			rf.me, rf.state, rf.currentTerm, rf.voteTo, rf.HBinterval, rf.electionDeadline)
+	}
 
 	// 1.4 check election needed?
 	go rf.ticker()

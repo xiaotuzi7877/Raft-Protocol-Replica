@@ -45,6 +45,12 @@ const (
 	Leader
 )
 
+// 1.4 Log Struct
+type LogEntry struct {
+	Term    int
+	Command interface{}
+}
+
 // A Go object implementing a single Raft peer.
 type Raft struct {
 	mu    sync.Mutex          // Lock to protect shared access to this peer's state
@@ -120,7 +126,7 @@ type RequestVoteArgs struct {
 type RequestVoteReply struct {
 	// Your data here (3A).
 	// 1.3 RequestVote RPC return
-	Term        int  // reciever's current term
+	Term int  // reciever's current term
 	GrantVote bool // wheather to vote to this candidate
 }
 
@@ -161,8 +167,9 @@ func (rf *Raft) RequestVote(args *RequestVoteArgs, reply *RequestVoteReply) {
 		cUpToDate = false
 	}
 
-	// no vote made in this term
-	if rf.voteTo == -1 || rf.voteTo == args.CandidateId {
+	// no vote made in this term 
+	// update in 1.4: only vote when not vote yet / vote to it and vote when candidate is not older term
+	if rf.voteTo == -1 || rf.voteTo == args.CandidateId && cUpToDate {
 		rf.voteTo = args.CandidateId
 		reply.GrantVote = true
 
@@ -291,6 +298,9 @@ func (rf *Raft) startElectionLocked() {
 		args := &RequestVoteArgs{
 			Term:        termAtStart,
 			CandidateId: rf.me,
+			// 1.5 debug: update current latest log
+			LastLogIndex: myIdx,
+			LastLogTerm:  myTerm,
 		}
 		reply := &RequestVoteReply{}
 

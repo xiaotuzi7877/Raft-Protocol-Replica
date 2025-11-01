@@ -24,47 +24,18 @@ import (
 	"math/rand"
 
 	"cs351/labrpc"
-
-	// debug
-	"fmt"
-	"log"
-	"os"
 )
 
 // ===== Debug logger =====
-const Debug = true
 
 const (
     DBG_VOTE = true  // vote/election
     DBG_LEAD = true  // become/lose leader
-    DBG_TIMR = true  // timeout
     DBG_RPC  = true  // RPC 
     DBG_HB   = true  // HB
     DBG_LOG  = true  // log compare
     DBG_WARN = true  // warning messg
 )
-
-var raftLogger *log.Logger
-
-func init() {
-    if Debug && raftLogger == nil {
-        raftLogger = log.New(os.Stdout, "", 0) 
-    }
-}
-
-func DPrintf(tag string, format string, a ...interface{}) {
-    if !Debug || raftLogger == nil {
-        return
-    }
-    now := time.Now().Format("15:04:05.000")
-    raftLogger.Printf("[%s] %-5s %s", now, tag, fmt.Sprintf(format, a...))
-}
-
-
-
-
-
-
 
 
 
@@ -189,7 +160,7 @@ func (rf *Raft) RequestVote(args *RequestVoteArgs, reply *RequestVoteReply) {
 		DPrintf("VOTE", "S%d <- S%d RV args: T=%d last=(%d,%d) localT=%d voteTo=%d",
 			rf.me, args.CandidateId, args.Term, args.LastLogIndex, args.LastLogTerm, rf.currentTerm, rf.voteTo)
 	}
-、
+
 
 	// if smaller term -> reject
 	if args.Term < rf.currentTerm {
@@ -244,8 +215,8 @@ func (rf *Raft) RequestVote(args *RequestVoteArgs, reply *RequestVoteReply) {
 
 		// debug:
 		if DBG_VOTE {
-			DPrintf("VOTE", "S%d keeps voteTo=%d, upToDate=%v -> reject S%d",
-				rf.me, rf.voteTo, upToDate, args.CandidateId)
+			DPrintf("VOTE", "S%d keeps voteTo=%d, cUpToDate=%v -> reject S%d",
+				rf.me, rf.voteTo, cUpToDate, args.CandidateId)
 		}
 	}
 
@@ -481,8 +452,6 @@ func (rf *Raft) startElectionLocked() {
 			}
 		}(peer, args, reply)
 
-		
-
 	}
 }
 
@@ -508,8 +477,20 @@ func (rf *Raft) AppendEntries(args *AppendEntriesArgs, reply *AppendEntriesReply
 	reply.Term = rf.currentTerm
 	reply.Success = false
 
+	// debug
+	if DBG_HB || DBG_RPC {
+		DPrintf("HB", "S%d <- S%d AE(heartbeat) T=%d localT=%d state=%v",
+			rf.me, args.LeaderId, args.Term, rf.currentTerm, rf.state)
+	}
+
 	// smaller term: reject
 	if args.Term < rf.currentTerm {
+		// debug
+		if DBG_HB {
+			DPrintf("HB", "S%d reject HB from S%d: smaller term %d < %d",
+				rf.me, args.LeaderId, args.Term, rf.currentTerm)
+		}
+
 		return
 	}
 
@@ -517,6 +498,11 @@ func (rf *Raft) AppendEntries(args *AppendEntriesArgs, reply *AppendEntriesReply
 	if args.Term > rf.currentTerm {
 
 		//rf.currentTerm = args.Term (updated by 1.6)
+
+		if DBG_HB {
+			DPrintf("HB", "S%d updates term: %d -> %d due to HB from S%d",
+				rf.me, rf.currentTerm, args.Term, args.LeaderId)
+		}
 
 		// 1.6
 		rf.becomeFollowerLocked(args.Term)
@@ -528,6 +514,12 @@ func (rf *Raft) AppendEntries(args *AppendEntriesArgs, reply *AppendEntriesReply
 
 	reply.Term = rf.currentTerm
 	reply.Success = true
+
+	// debug
+	if DBG_TIMR || DBG_HB {
+		DPrintf("TIMR", "S%d accepted HB from S%d at T=%d, reset election deadline=%v",
+			rf.me, args.LeaderId, rf.currentTerm, rf.electionDeadline)
+	}
 }
 
 // 1.4 HP: track term change 
@@ -539,8 +531,19 @@ func (rf *Raft) leaderHeartbeats(term int) {
 		rf.mu.Lock()
 		// stop sending Heartbeat
 		if rf.state != Leader || rf.currentTerm != term || rf.killed() {
+			// debug
+			if DBG_LEAD {
+				DPrintf("LEAD", "S%d stop heartbeats: state=%v localT=%d startT=%d killed=%v",
+					rf.me, rf.state, rf.currentTerm, term, rf.killed())
+			}
+
 			rf.mu.Unlock()
 			return
+		}
+
+		// debug:
+		if DBG_HB {
+			DPrintf("HB", "S%d broadcast heartbeat at T=%d", rf.me, rf.currentTerm)
 		}
 
 		// sending Heartbeats to other peers
@@ -558,6 +561,11 @@ func (rf *Raft) leaderHeartbeats(term int) {
 			go func(server int, a *AppendEntriesArgs, r *AppendEntriesReply) {
 				ok := rf.sendAppendEntries(server, a, r)
 				if !ok {
+					// debug
+					if DBG_RPC {
+						DPrintf("RPC", "S%d -> S%d HB timeout/no-reply T=%d",
+							rf.me, server, a.Term)
+					}
 					return
 				}
 				rf.mu.Lock()
@@ -571,6 +579,12 @@ func (rf *Raft) leaderHeartbeats(term int) {
 					rf.voteTo = -1
 					rf.resetElectionDeadline()
 					*/
+
+					//debug
+					if DBG_LEAD {
+						DPrintf("LEAD", "S%d sees higher T=%d from S%d (HB-reply) -> Follower",
+							rf.me, r.Term, server)
+					}
 					rf.becomeFollowerLocked(r.Term)
 
 					return
@@ -643,12 +657,21 @@ func (rf *Raft) lastLogIndexTerm() (int, int) {
 
 // 1.6 Onlock the follower -> only when bigger term to update
 func (rf *Raft) becomeFollowerLocked(term int) {
+	// old term for debug info
+	oldTerm := rf.currentTerm
+
 	if term > rf.currentTerm {
 		rf.currentTerm = term
 	}
 	rf.state = Follower
 	rf.voteTo = -1
 	rf.resetElectionDeadline()
+	
+	// debug
+	if DBG_LEAD {
+		DPrintf("LEAD", "S%d become Follower: T %d -> %d, voteTo=-1, deadline=%v",
+			rf.me, oldTerm, rf.currentTerm, rf.electionDeadline)
+	}
 }
 
 
@@ -657,6 +680,11 @@ func (rf *Raft) sendHeartbeatsOnceLocked() {
 	// send heartbeat
     term := rf.currentTerm
     leaderId := rf.me
+
+	//debug
+	if DBG_HB {
+		DPrintf("HB", "S%d immediate HB broadcast at T=%d (just became leader)", rf.me, term)
+	}
 
     for peer := 0; peer < len(rf.peers); peer++ {
         if peer == leaderId {
@@ -673,11 +701,22 @@ func (rf *Raft) sendHeartbeatsOnceLocked() {
         go func(p int) {
             ok := rf.sendAppendEntries(p, args, reply)
             if ok {
+				// debug
+				if DBG_RPC {
+					DPrintf("RPC", "S%d -> S%d HB-once timeout/no-reply T=%d", leaderId, p, term)
+				}
+
                 // unlock for scyn
                 rf.mu.Lock()
                 defer rf.mu.Unlock()
 
                 if reply.Term > rf.currentTerm {
+					// debug
+					if DBG_LEAD {
+						DPrintf("LEAD", "S%d loses leadership by reply T=%d from S%d",
+							leaderId, reply.Term, p)
+					}
+
                     rf.currentTerm = reply.Term
                     rf.state = Follower
                     rf.voteTo = -1

@@ -26,6 +26,12 @@ import (
 	"cs351/labrpc"
 )
 
+/* 1.8 fix: rand global race issue
+when s1 and s2 timeout at the same time -> call rand.Seed() -> data race
+just add a global lock -> once only one can read rand
+*/
+var randLock sync.Mutex
+
 // ===== Debug logger =====
 
 const (
@@ -206,7 +212,11 @@ func (rf *Raft) RequestVote(args *RequestVoteArgs, reply *RequestVoteReply) {
 	}
 	} else if (args.LastLogTerm == myTerm) && (args.LastLogIndex >= myIdx) {
 		cUpToDate = true
+		
+		/* 1.8 bug fixed!!
+		timeout should not be reset here
 		rf.resetElectionDeadline()
+		*/
 		// debug
 		if DBG_VOTE {
 			DPrintf("[VOTE] S%d grants vote to S%d at T=%d, reset election deadline=%v",
@@ -225,12 +235,19 @@ func (rf *Raft) RequestVote(args *RequestVoteArgs, reply *RequestVoteReply) {
 
 	// no vote made in this term 
 	// update in 1.4: only vote when not vote yet / vote to it and vote when candidate is not older term
-	if rf.voteTo == -1 || (rf.voteTo == args.CandidateId && cUpToDate) {
+	// 1.8 fix: extreme issue: correct logic: (i did notb vote OR i vote you) AND (your log term must be latest)
+	if (rf.voteTo == -1 || rf.voteTo == args.CandidateId) && cUpToDate {
 		rf.voteTo = args.CandidateId
 		reply.GrantVote = true
 
 		// 1.4 reset timeout election
 		rf.resetElectionDeadline()
+
+		// Debug:
+		if DBG_VOTE {
+            DPrintf("[VOTE] S%d *** GRANTED VOTE *** to S%d at T=%d, reset election deadline",
+                rf.me, args.CandidateId, rf.currentTerm)
+        }
 	} // reply term is kept as currentTerm
 
 }
@@ -637,9 +654,16 @@ func Make(peers []*labrpc.ClientEnd, me int, applyCh chan ApplyMsg) *Raft {
 
 // 1.4 HP random timeout Election & reset func
 func randomizedElectionTimeout() time.Duration {
+	// 1.8 fix: rand lock
+	randLock.Lock()
+
 	rand.Seed(time.Now().UnixNano())
 	// 750~1050ms > 120ms prevent tricking
-	return time.Duration(750+rand.Intn(301)) * time.Millisecond
+	ms := time.Duration(750+rand.Intn(301)) * time.Millisecond
+
+	randLock.Unlock()
+
+	return ms
 }
 
 func (rf *Raft) resetElectionDeadline() {

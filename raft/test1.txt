@@ -1,0 +1,1433 @@
+=== RUN   TestInitialElection3A
+22:07:22.510775 [TIMR] S0 init: state=0 term=0 voteTo=-1 HBT=130ms nextElection=2025-10-31 22:07:23.475757 -0400 EDT m=+0.966598293
+22:07:22.511218 [TIMR] S1 init: state=0 term=0 voteTo=-1 HBT=130ms nextElection=2025-10-31 22:07:23.498199 -0400 EDT m=+0.989040918
+22:07:22.511299 [TIMR] S2 init: state=0 term=0 voteTo=-1 HBT=130ms nextElection=2025-10-31 22:07:23.452281 -0400 EDT m=+0.943122334
+Test (3A): initial election ...
+22:07:23.469070 [TIMR] S2 election timeout at T0 (deadline=2025-10-31 22:07:23.452281 -0400 EDT m=+0.943122334) -> start election
+22:07:23.469772 [VOTE] S2 start election T=1 need=2 last=(idx=0,term=0)
+22:07:23.469860 [RPC] S2 -> S0 RequestVote send T=1 last=(0,0)
+22:07:23.470013 [RPC] S2 -> S1 RequestVote send T=1 last=(0,0)
+22:07:23.472583 [VOTE] S0 <- S2 RV args: T=1 last=(0,0) localT=0 voteTo=-1
+22:07:23.472655 [VOTE] S0 updates term: 0 -> 1 due to RV from S2
+22:07:23.472590 [VOTE] S1 <- S2 RV args: T=1 last=(0,0) localT=0 voteTo=-1
+22:07:23.472750 [LEAD] S0 become Follower: T 0 -> 1, voteTo=-1, deadline=2025-10-31 22:07:24.413703 -0400 EDT m=+1.904544168
+22:07:23.472770 [VOTE] S1 updates term: 0 -> 1 due to RV from S2
+22:07:23.472852 [VOTE] S0 grants vote to S2 at T=1, reset election deadline=2025-10-31 22:07:24.443807 -0400 EDT m=+1.934647959
+22:07:23.472963 [LEAD] S1 become Follower: T 0 -> 1, voteTo=-1, deadline=2025-10-31 22:07:24.326903 -0400 EDT m=+1.817744751
+22:07:23.473075 [VOTE] S1 grants vote to S2 at T=1, reset election deadline=2025-10-31 22:07:24.522025 -0400 EDT m=+2.012866084
+22:07:23.473438 [VOTE] S2 got VOTE from S0 at T=1 (votes=2/2)
+22:07:23.473494 [LEAD] S2 achieved majority at T=1 -> Leader (votes=2)
+22:07:23.473528 [HB] S2 immediate HB broadcast at T=1 (just became leader)
+22:07:23.473594 [VOTE] S2 got VOTE from S1 at T=1 (votes=3/2)
+22:07:23.474259 [HB] S1 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:23.474269 [HB] S0 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:23.474439 [TIMR] S0 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:24.291382 -0400 EDT m=+1.782223209
+22:07:23.474465 [TIMR] S1 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:24.407339 -0400 EDT m=+1.898180793
+22:07:23.604200 [HB] S2 broadcast heartbeat at T=1
+22:07:23.605413 [HB] S0 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:23.605431 [HB] S1 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:23.605674 [TIMR] S0 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:24.498553 -0400 EDT m=+1.989394459
+22:07:23.605781 [TIMR] S1 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:24.498638 -0400 EDT m=+1.989479293
+22:07:23.735155 [HB] S2 broadcast heartbeat at T=1
+22:07:23.736353 [HB] S0 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:23.736359 [HB] S1 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:23.736592 [TIMR] S0 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:24.761486 -0400 EDT m=+2.252327126
+22:07:23.736695 [TIMR] S1 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:24.567589 -0400 EDT m=+2.058430668
+22:07:23.866350 [HB] S2 broadcast heartbeat at T=1
+22:07:23.867502 [HB] S0 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:23.867502 [HB] S1 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:23.867725 [TIMR] S0 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:24.902619 -0400 EDT m=+2.393460001
+22:07:23.867836 [TIMR] S1 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:24.817732 -0400 EDT m=+2.308572834
+22:07:23.997539 [HB] S2 broadcast heartbeat at T=1
+22:07:23.998702 [HB] S0 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:23.998731 [HB] S1 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:23.998954 [TIMR] S0 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:24.83984 -0400 EDT m=+2.330681501
+22:07:23.999104 [TIMR] S1 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:24.930921 -0400 EDT m=+2.421762293
+22:07:24.128745 [HB] S2 broadcast heartbeat at T=1
+22:07:24.129892 [HB] S0 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:24.129963 [HB] S1 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:24.130182 [TIMR] S0 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:25.146074 -0400 EDT m=+2.636915459
+22:07:24.130281 [TIMR] S1 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:25.112176 -0400 EDT m=+2.603017084
+22:07:24.259863 [HB] S2 broadcast heartbeat at T=1
+22:07:24.260781 [HB] S0 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:24.260781 [HB] S1 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:24.260970 [TIMR] S0 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:25.198889 -0400 EDT m=+2.689729751
+22:07:24.261062 [TIMR] S1 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:25.188982 -0400 EDT m=+2.679823293
+22:07:24.391078 [HB] S2 broadcast heartbeat at T=1
+22:07:24.392259 [HB] S1 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:24.392270 [HB] S0 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:24.392490 [TIMR] S1 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:25.440378 -0400 EDT m=+2.931219334
+22:07:24.392619 [TIMR] S0 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:25.148444 -0400 EDT m=+2.639285501
+22:07:24.522289 [HB] S2 broadcast heartbeat at T=1
+22:07:24.523493 [HB] S1 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:24.523492 [HB] S0 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:24.523722 [TIMR] S1 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:25.352611 -0400 EDT m=+2.843451834
+22:07:24.523845 [TIMR] S0 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:25.400677 -0400 EDT m=+2.891518418
+22:07:24.652564 [HB] S2 broadcast heartbeat at T=1
+22:07:24.653694 [HB] S0 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:24.653710 [HB] S1 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:24.653932 [TIMR] S0 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:25.670808 -0400 EDT m=+3.161648876
+22:07:24.654058 [TIMR] S1 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:25.596885 -0400 EDT m=+3.087726251
+22:07:24.783848 [HB] S2 broadcast heartbeat at T=1
+22:07:24.784995 [HB] S0 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:24.784993 [HB] S1 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:24.785228 [TIMR] S0 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:25.744132 -0400 EDT m=+3.234972584
+22:07:24.785323 [TIMR] S1 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:25.551225 -0400 EDT m=+3.042066251
+22:07:24.914169 [HB] S2 broadcast heartbeat at T=1
+22:07:24.915288 [HB] S1 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:24.915305 [HB] S0 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:24.915495 [TIMR] S1 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:25.924396 -0400 EDT m=+3.415237168
+22:07:24.915582 [TIMR] S0 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:25.824476 -0400 EDT m=+3.315317043
+22:07:25.044652 [HB] S2 broadcast heartbeat at T=1
+22:07:25.045659 [HB] S0 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:25.045705 [HB] S1 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:25.045875 [TIMR] S0 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:25.868754 -0400 EDT m=+3.359594584
+22:07:25.045986 [TIMR] S1 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:25.825805 -0400 EDT m=+3.316645334
+22:07:25.175167 [HB] S2 broadcast heartbeat at T=1
+22:07:25.176285 [HB] S0 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:25.176295 [HB] S1 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:25.176539 [TIMR] S0 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:26.013422 -0400 EDT m=+3.504263001
+22:07:25.176641 [TIMR] S1 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:25.987505 -0400 EDT m=+3.478345251
+22:07:25.305727 [HB] S2 broadcast heartbeat at T=1
+22:07:25.306873 [HB] S0 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:25.306872 [HB] S1 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:25.307104 [TIMR] S0 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:26.075994 -0400 EDT m=+3.566834251
+22:07:25.307199 [TIMR] S1 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:26.194093 -0400 EDT m=+3.684933126
+22:07:25.436338 [HB] S2 broadcast heartbeat at T=1
+22:07:25.437414 [HB] S0 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:25.437432 [HB] S1 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:25.437652 [TIMR] S0 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:26.370534 -0400 EDT m=+3.861374959
+22:07:25.437767 [TIMR] S1 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:26.37961 -0400 EDT m=+3.870450709
+22:07:25.567002 [HB] S2 broadcast heartbeat at T=1
+22:07:25.568035 [HB] S1 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:25.568058 [HB] S0 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:25.568270 [TIMR] S1 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:26.318155 -0400 EDT m=+3.808995418
+22:07:25.568395 [TIMR] S0 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:26.470225 -0400 EDT m=+3.961065168
+22:07:25.697270 [HB] S2 broadcast heartbeat at T=1
+22:07:25.697728 [HB] S0 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:25.697767 [HB] S1 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:25.697860 [TIMR] S1 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:26.526818 -0400 EDT m=+4.017658584
+22:07:25.697886 [TIMR] S0 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:26.685782 -0400 EDT m=+4.176622543
+22:07:25.827557 [HB] S2 broadcast heartbeat at T=1
+22:07:25.828029 [HB] S0 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:25.828038 [HB] S1 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:25.828138 [TIMR] S0 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:26.592096 -0400 EDT m=+4.082936626
+22:07:25.828181 [TIMR] S1 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:26.660145 -0400 EDT m=+4.150985543
+22:07:25.958533 [HB] S2 broadcast heartbeat at T=1
+22:07:25.959043 [HB] S1 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:25.959057 [HB] S0 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:25.959162 [TIMR] S1 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:26.860118 -0400 EDT m=+4.350958293
+22:07:25.959211 [TIMR] S0 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:26.869171 -0400 EDT m=+4.360010793
+22:07:26.089722 [HB] S2 broadcast heartbeat at T=1
+22:07:26.090271 [HB] S0 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:26.090284 [HB] S1 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:26.090389 [TIMR] S0 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:26.971344 -0400 EDT m=+4.462184584
+22:07:26.090442 [TIMR] S1 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:27.067402 -0400 EDT m=+4.558242251
+22:07:26.220909 [HB] S2 broadcast heartbeat at T=1
+22:07:26.222072 [HB] S1 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:26.222088 [HB] S0 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:26.222327 [TIMR] S1 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:27.123211 -0400 EDT m=+4.614051459
+22:07:26.222406 [TIMR] S0 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:27.219309 -0400 EDT m=+4.710149334
+22:07:26.352139 [HB] S2 broadcast heartbeat at T=1
+22:07:26.353384 [HB] S0 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:26.353387 [HB] S1 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:26.353622 [TIMR] S0 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:27.12252 -0400 EDT m=+4.613360251
+22:07:26.353721 [TIMR] S1 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:27.305609 -0400 EDT m=+4.796449293
+22:07:26.482409 [HB] S2 broadcast heartbeat at T=1
+22:07:26.483550 [HB] S0 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:26.483549 [HB] S1 <- S2 AE(heartbeat) T=1 localT=1 state=0
+22:07:26.483786 [TIMR] S0 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:27.298673 -0400 EDT m=+4.789512918
+22:07:26.483897 [TIMR] S1 accepted HB from S2 at T=1, reset election deadline=2025-10-31 22:07:27.509749 -0400 EDT m=+5.000588918
+  ... Passed --   4.0  3   50    6266    0
+--- PASS: TestInitialElection3A (4.02s)
+=== RUN   TestReElection3A
+22:07:26.526893 [TIMR] S0 init: state=0 term=0 voteTo=-1 HBT=130ms nextElection=2025-10-31 22:07:27.365793 -0400 EDT m=+4.856632834
+22:07:26.527500 [TIMR] S1 init: state=0 term=0 voteTo=-1 HBT=130ms nextElection=2025-10-31 22:07:27.343403 -0400 EDT m=+4.834243126
+22:07:26.527978 [TIMR] S2 init: state=0 term=0 voteTo=-1 HBT=130ms nextElection=2025-10-31 22:07:27.469875 -0400 EDT m=+4.960714709
+Test (3A): election after network failure ...
+22:07:26.613479 [LEAD] S2 stop heartbeats: state=2 localT=1 startT=1 killed=true
+22:07:27.357068 [TIMR] S1 election timeout at T0 (deadline=2025-10-31 22:07:27.343403 -0400 EDT m=+4.834243126) -> start election
+22:07:27.357382 [VOTE] S1 start election T=1 need=2 last=(idx=0,term=0)
+22:07:27.357470 [RPC] S1 -> S0 RequestVote send T=1 last=(0,0)
+22:07:27.357569 [RPC] S1 -> S2 RequestVote send T=1 last=(0,0)
+22:07:27.358630 [VOTE] S2 <- S1 RV args: T=1 last=(0,0) localT=0 voteTo=-1
+22:07:27.358667 [VOTE] S0 <- S1 RV args: T=1 last=(0,0) localT=0 voteTo=-1
+22:07:27.358733 [VOTE] S2 updates term: 0 -> 1 due to RV from S1
+22:07:27.358827 [VOTE] S0 updates term: 0 -> 1 due to RV from S1
+22:07:27.359049 [LEAD] S2 become Follower: T 0 -> 1, voteTo=-1, deadline=2025-10-31 22:07:28.204948 -0400 EDT m=+5.695787834
+22:07:27.359163 [LEAD] S0 become Follower: T 0 -> 1, voteTo=-1, deadline=2025-10-31 22:07:28.18199 -0400 EDT m=+5.672829209
+22:07:27.359247 [VOTE] S2 grants vote to S1 at T=1, reset election deadline=2025-10-31 22:07:28.327156 -0400 EDT m=+5.817996001
+22:07:27.359387 [VOTE] S0 grants vote to S1 at T=1, reset election deadline=2025-10-31 22:07:28.306283 -0400 EDT m=+5.797122751
+22:07:27.360218 [VOTE] S1 got VOTE from S2 at T=1 (votes=2/2)
+22:07:27.360311 [LEAD] S1 achieved majority at T=1 -> Leader (votes=2)
+22:07:27.360371 [HB] S1 immediate HB broadcast at T=1 (just became leader)
+22:07:27.360473 [VOTE] S1 got VOTE from S0 at T=1 (votes=3/2)
+22:07:27.361012 [HB] S0 <- S1 AE(heartbeat) T=1 localT=1 state=0
+22:07:27.361029 [HB] S2 <- S1 AE(heartbeat) T=1 localT=1 state=0
+22:07:27.361122 [TIMR] S0 accepted HB from S1 at T=1, reset election deadline=2025-10-31 22:07:28.406075 -0400 EDT m=+5.896914668
+22:07:27.361168 [TIMR] S2 accepted HB from S1 at T=1, reset election deadline=2025-10-31 22:07:28.276122 -0400 EDT m=+5.766961793
+22:07:27.491244 [HB] S1 broadcast heartbeat at T=1
+22:07:27.492369 [HB] S2 <- S1 AE(heartbeat) T=1 localT=1 state=0
+22:07:27.492374 [HB] S0 <- S1 AE(heartbeat) T=1 localT=1 state=0
+22:07:27.492691 [TIMR] S0 accepted HB from S1 at T=1, reset election deadline=2025-10-31 22:07:28.288584 -0400 EDT m=+5.779423293
+22:07:27.492745 [TIMR] S2 accepted HB from S1 at T=1, reset election deadline=2025-10-31 22:07:28.473495 -0400 EDT m=+5.964334793
+22:07:27.493175 [RPC] S1 -> S2 HB timeout/no-reply T=1
+22:07:27.622250 [HB] S1 broadcast heartbeat at T=1
+22:07:27.679733 [RPC] S1 -> S2 HB timeout/no-reply T=1
+22:07:27.712685 [RPC] S1 -> S0 HB timeout/no-reply T=1
+22:07:27.753368 [HB] S1 broadcast heartbeat at T=1
+22:07:27.781604 [RPC] S1 -> S0 HB timeout/no-reply T=1
+22:07:27.824869 [RPC] S1 -> S2 HB timeout/no-reply T=1
+22:07:27.884504 [HB] S1 broadcast heartbeat at T=1
+22:07:27.946778 [RPC] S1 -> S2 HB timeout/no-reply T=1
+22:07:27.968326 [RPC] S1 -> S0 HB timeout/no-reply T=1
+22:07:28.015353 [HB] S1 broadcast heartbeat at T=1
+22:07:28.052287 [RPC] S1 -> S0 HB timeout/no-reply T=1
+22:07:28.052305 [RPC] S1 -> S2 HB timeout/no-reply T=1
+22:07:28.146588 [HB] S1 broadcast heartbeat at T=1
+22:07:28.149254 [RPC] S1 -> S0 HB timeout/no-reply T=1
+22:07:28.166509 [RPC] S1 -> S2 HB timeout/no-reply T=1
+22:07:28.277238 [HB] S1 broadcast heartbeat at T=1
+22:07:28.289206 [TIMR] S0 election timeout at T1 (deadline=2025-10-31 22:07:28.288584 -0400 EDT m=+5.779423293) -> start election
+22:07:28.289516 [VOTE] S0 start election T=2 need=2 last=(idx=0,term=0)
+22:07:28.289606 [RPC] S0 -> S1 RequestVote send T=2 last=(0,0)
+22:07:28.289743 [RPC] S0 -> S2 RequestVote send T=2 last=(0,0)
+22:07:28.290900 [RPC] S1 -> S0 HB timeout/no-reply T=1
+22:07:28.290892 [VOTE] S2 <- S0 RV args: T=2 last=(0,0) localT=1 voteTo=1
+22:07:28.291055 [VOTE] S2 updates term: 1 -> 2 due to RV from S0
+22:07:28.291214 [LEAD] S2 become Follower: T 1 -> 2, voteTo=-1, deadline=2025-10-31 22:07:29.335121 -0400 EDT m=+6.825959959
+22:07:28.291423 [VOTE] S2 grants vote to S0 at T=2, reset election deadline=2025-10-31 22:07:29.116323 -0400 EDT m=+6.607162043
+22:07:28.292293 [VOTE] S0 got VOTE from S2 at T=2 (votes=2/2)
+22:07:28.292371 [LEAD] S0 achieved majority at T=2 -> Leader (votes=2)
+22:07:28.292424 [HB] S0 immediate HB broadcast at T=2 (just became leader)
+22:07:28.293126 [HB] S2 <- S0 AE(heartbeat) T=2 localT=2 state=0
+22:07:28.293233 [TIMR] S2 accepted HB from S0 at T=2, reset election deadline=2025-10-31 22:07:29.197188 -0400 EDT m=+6.688026959
+22:07:28.309910 [RPC] S0 -> S1 HB-once timeout/no-reply T=2
+22:07:28.314840 [RPC] S1 -> S2 HB timeout/no-reply T=1
+22:07:28.361213 [RPC] S0 <- S1 RequestVote timeout/no-reply T=2
+22:07:28.407578 [HB] S1 broadcast heartbeat at T=1
+22:07:28.420310 [RPC] S1 -> S0 HB timeout/no-reply T=1
+22:07:28.422867 [HB] S0 broadcast heartbeat at T=2
+22:07:28.423725 [HB] S2 <- S0 AE(heartbeat) T=2 localT=2 state=0
+22:07:28.423807 [TIMR] S2 accepted HB from S0 at T=2, reset election deadline=2025-10-31 22:07:29.229775 -0400 EDT m=+6.720614251
+22:07:28.434911 [RPC] S1 -> S2 HB timeout/no-reply T=1
+22:07:28.450247 [RPC] S0 -> S1 HB timeout/no-reply T=2
+22:07:28.538731 [HB] S1 broadcast heartbeat at T=1
+22:07:28.539996 [HB] S2 <- S1 AE(heartbeat) T=1 localT=2 state=0
+22:07:28.540099 [HB] S2 reject HB from S1: smaller term 1 < 2
+22:07:28.540090 [HB] S0 <- S1 AE(heartbeat) T=1 localT=2 state=2
+22:07:28.540243 [HB] S0 reject HB from S1: smaller term 1 < 2
+22:07:28.540855 [LEAD] S1 sees higher T=2 from S2 (HB-reply) -> Follower
+22:07:28.541024 [LEAD] S1 become Follower: T 1 -> 2, voteTo=-1, deadline=2025-10-31 22:07:29.323923 -0400 EDT m=+6.814762584
+22:07:28.554030 [HB] S0 broadcast heartbeat at T=2
+22:07:28.554942 [HB] S1 <- S0 AE(heartbeat) T=2 localT=2 state=0
+22:07:28.555012 [HB] S2 <- S0 AE(heartbeat) T=2 localT=2 state=0
+22:07:28.555130 [TIMR] S1 accepted HB from S0 at T=2, reset election deadline=2025-10-31 22:07:29.357027 -0400 EDT m=+6.847865834
+22:07:28.555243 [TIMR] S2 accepted HB from S0 at T=2, reset election deadline=2025-10-31 22:07:29.40409 -0400 EDT m=+6.894929209
+22:07:28.670004 [LEAD] S1 stop heartbeats: state=0 localT=2 startT=1 killed=false
+22:07:28.685208 [HB] S0 broadcast heartbeat at T=2
+22:07:28.686442 [HB] S2 <- S0 AE(heartbeat) T=2 localT=2 state=0
+22:07:28.686477 [HB] S1 <- S0 AE(heartbeat) T=2 localT=2 state=0
+22:07:28.686779 [TIMR] S1 accepted HB from S0 at T=2, reset election deadline=2025-10-31 22:07:29.670658 -0400 EDT m=+7.161497084
+22:07:28.686843 [TIMR] S2 accepted HB from S0 at T=2, reset election deadline=2025-10-31 22:07:29.540574 -0400 EDT m=+7.031413418
+22:07:28.816437 [HB] S0 broadcast heartbeat at T=2
+22:07:28.817739 [HB] S2 <- S0 AE(heartbeat) T=2 localT=2 state=0
+22:07:28.817739 [HB] S1 <- S0 AE(heartbeat) T=2 localT=2 state=0
+22:07:28.817978 [TIMR] S2 accepted HB from S0 at T=2, reset election deadline=2025-10-31 22:07:29.662877 -0400 EDT m=+7.153715668
+22:07:28.818095 [TIMR] S1 accepted HB from S0 at T=2, reset election deadline=2025-10-31 22:07:29.699989 -0400 EDT m=+7.190827543
+22:07:28.947698 [HB] S0 broadcast heartbeat at T=2
+22:07:28.948955 [HB] S1 <- S0 AE(heartbeat) T=2 localT=2 state=0
+22:07:28.948955 [HB] S2 <- S0 AE(heartbeat) T=2 localT=2 state=0
+22:07:28.949321 [TIMR] S2 accepted HB from S0 at T=2, reset election deadline=2025-10-31 22:07:29.760202 -0400 EDT m=+7.251041168
+22:07:28.949369 [TIMR] S1 accepted HB from S0 at T=2, reset election deadline=2025-10-31 22:07:29.758114 -0400 EDT m=+7.248953251
+22:07:29.078104 [HB] S0 broadcast heartbeat at T=2
+22:07:29.139935 [RPC] S0 -> S2 HB timeout/no-reply T=2
+22:07:29.146351 [RPC] S0 -> S1 HB timeout/no-reply T=2
+22:07:29.209298 [HB] S0 broadcast heartbeat at T=2
+22:07:29.225810 [RPC] S0 -> S2 HB timeout/no-reply T=2
+22:07:29.260599 [RPC] S0 -> S1 HB timeout/no-reply T=2
+22:07:29.340529 [HB] S0 broadcast heartbeat at T=2
+22:07:29.404908 [RPC] S0 -> S1 HB timeout/no-reply T=2
+22:07:29.423338 [RPC] S0 -> S2 HB timeout/no-reply T=2
+22:07:29.471716 [HB] S0 broadcast heartbeat at T=2
+22:07:29.537967 [RPC] S0 -> S1 HB timeout/no-reply T=2
+22:07:29.543939 [RPC] S0 -> S2 HB timeout/no-reply T=2
+22:07:29.601912 [HB] S0 broadcast heartbeat at T=2
+22:07:29.619457 [RPC] S0 -> S1 HB timeout/no-reply T=2
+22:07:29.702523 [RPC] S0 -> S2 HB timeout/no-reply T=2
+22:07:29.732427 [HB] S0 broadcast heartbeat at T=2
+22:07:29.765918 [RPC] S0 -> S1 HB timeout/no-reply T=2
+22:07:29.781656 [TIMR] S1 election timeout at T2 (deadline=2025-10-31 22:07:29.758114 -0400 EDT m=+7.248953251) -> start election
+22:07:29.781636 [TIMR] S2 election timeout at T2 (deadline=2025-10-31 22:07:29.760202 -0400 EDT m=+7.251041168) -> start election
+22:07:29.782025 [VOTE] S1 start election T=3 need=2 last=(idx=0,term=0)
+22:07:29.782127 [RPC] S1 -> S0 RequestVote send T=3 last=(0,0)
+22:07:29.782179 [VOTE] S2 start election T=3 need=2 last=(idx=0,term=0)
+22:07:29.782231 [RPC] S1 -> S2 RequestVote send T=3 last=(0,0)
+22:07:29.782284 [RPC] S2 -> S0 RequestVote send T=3 last=(0,0)
+22:07:29.782380 [RPC] S2 -> S1 RequestVote send T=3 last=(0,0)
+22:07:29.788428 [RPC] S2 <- S1 RequestVote timeout/no-reply T=3
+22:07:29.806891 [RPC] S0 -> S2 HB timeout/no-reply T=2
+22:07:29.817747 [RPC] S1 <- S0 RequestVote timeout/no-reply T=3
+22:07:29.845669 [RPC] S1 <- S2 RequestVote timeout/no-reply T=3
+22:07:29.863069 [HB] S0 broadcast heartbeat at T=2
+22:07:29.867201 [RPC] S2 <- S0 RequestVote timeout/no-reply T=3
+22:07:29.895564 [RPC] S0 -> S1 HB timeout/no-reply T=2
+22:07:29.910724 [RPC] S0 -> S2 HB timeout/no-reply T=2
+22:07:29.993853 [HB] S0 broadcast heartbeat at T=2
+22:07:30.037583 [RPC] S0 -> S2 HB timeout/no-reply T=2
+22:07:30.047260 [RPC] S0 -> S1 HB timeout/no-reply T=2
+22:07:30.124641 [HB] S0 broadcast heartbeat at T=2
+22:07:30.158200 [RPC] S0 -> S1 HB timeout/no-reply T=2
+22:07:30.219170 [RPC] S0 -> S2 HB timeout/no-reply T=2
+22:07:30.255714 [HB] S0 broadcast heartbeat at T=2
+22:07:30.283247 [RPC] S0 -> S2 HB timeout/no-reply T=2
+22:07:30.349287 [RPC] S0 -> S1 HB timeout/no-reply T=2
+22:07:30.386905 [HB] S0 broadcast heartbeat at T=2
+22:07:30.412736 [RPC] S0 -> S1 HB timeout/no-reply T=2
+22:07:30.462449 [RPC] S0 -> S2 HB timeout/no-reply T=2
+22:07:30.518091 [HB] S0 broadcast heartbeat at T=2
+22:07:30.563449 [RPC] S0 -> S2 HB timeout/no-reply T=2
+22:07:30.609793 [RPC] S0 -> S1 HB timeout/no-reply T=2
+22:07:30.634691 [TIMR] S2 election timeout at T3 (deadline=2025-10-31 22:07:30.622055 -0400 EDT m=+8.112893668) -> start election
+22:07:30.634993 [VOTE] S2 start election T=4 need=2 last=(idx=0,term=0)
+22:07:30.635096 [RPC] S2 -> S0 RequestVote send T=4 last=(0,0)
+22:07:30.635187 [RPC] S2 -> S1 RequestVote send T=4 last=(0,0)
+22:07:30.636746 [RPC] S2 <- S0 RequestVote timeout/no-reply T=4
+22:07:30.649337 [HB] S0 broadcast heartbeat at T=2
+22:07:30.651933 [RPC] S2 <- S1 RequestVote timeout/no-reply T=4
+22:07:30.658682 [RPC] S0 -> S2 HB timeout/no-reply T=2
+22:07:30.659821 [TIMR] S1 election timeout at T3 (deadline=2025-10-31 22:07:30.642913 -0400 EDT m=+8.133751501) -> start election
+22:07:30.660010 [VOTE] S1 start election T=4 need=2 last=(idx=0,term=0)
+22:07:30.660071 [RPC] S1 -> S0 RequestVote send T=4 last=(0,0)
+22:07:30.660155 [RPC] S1 -> S2 RequestVote send T=4 last=(0,0)
+22:07:30.695501 [RPC] S1 <- S0 RequestVote timeout/no-reply T=4
+22:07:30.717516 [RPC] S0 -> S1 HB timeout/no-reply T=2
+22:07:30.729534 [RPC] S1 <- S2 RequestVote timeout/no-reply T=4
+22:07:30.780595 [HB] S0 broadcast heartbeat at T=2
+22:07:30.844490 [RPC] S0 -> S1 HB timeout/no-reply T=2
+22:07:30.852143 [RPC] S0 -> S2 HB timeout/no-reply T=2
+22:07:30.911897 [HB] S0 broadcast heartbeat at T=2
+22:07:30.961722 [RPC] S0 -> S2 HB timeout/no-reply T=2
+22:07:30.986667 [RPC] S0 -> S1 HB timeout/no-reply T=2
+22:07:31.043201 [HB] S0 broadcast heartbeat at T=2
+22:07:31.068688 [RPC] S0 -> S1 HB timeout/no-reply T=2
+22:07:31.088670 [RPC] S0 -> S2 HB timeout/no-reply T=2
+22:07:31.174469 [HB] S0 broadcast heartbeat at T=2
+22:07:31.250677 [RPC] S0 -> S1 HB timeout/no-reply T=2
+22:07:31.259750 [RPC] S0 -> S2 HB timeout/no-reply T=2
+22:07:31.304828 [HB] S0 broadcast heartbeat at T=2
+22:07:31.318397 [RPC] S0 -> S1 HB timeout/no-reply T=2
+22:07:31.391381 [RPC] S0 -> S2 HB timeout/no-reply T=2
+22:07:31.435279 [HB] S0 broadcast heartbeat at T=2
+22:07:31.485915 [RPC] S0 -> S2 HB timeout/no-reply T=2
+22:07:31.495046 [RPC] S0 -> S1 HB timeout/no-reply T=2
+22:07:31.510750 [TIMR] S2 election timeout at T4 (deadline=2025-10-31 22:07:31.507867 -0400 EDT m=+8.998705626) -> start election
+22:07:31.510997 [VOTE] S2 start election T=5 need=2 last=(idx=0,term=0)
+22:07:31.511081 [RPC] S2 -> S0 RequestVote send T=5 last=(0,0)
+22:07:31.511164 [RPC] S2 -> S1 RequestVote send T=5 last=(0,0)
+22:07:31.512170 [VOTE] S1 <- S2 RV args: T=5 last=(0,0) localT=4 voteTo=1
+22:07:31.512261 [VOTE] S1 updates term: 4 -> 5 due to RV from S2
+22:07:31.512407 [LEAD] S1 become Follower: T 4 -> 5, voteTo=-1, deadline=2025-10-31 22:07:32.355316 -0400 EDT m=+9.846153793
+22:07:31.512588 [VOTE] S1 grants vote to S2 at T=5, reset election deadline=2025-10-31 22:07:32.403493 -0400 EDT m=+9.894331168
+22:07:31.513435 [VOTE] S2 got VOTE from S1 at T=5 (votes=2/2)
+22:07:31.513518 [LEAD] S2 achieved majority at T=5 -> Leader (votes=2)
+22:07:31.513576 [HB] S2 immediate HB broadcast at T=5 (just became leader)
+22:07:31.514451 [HB] S1 <- S2 AE(heartbeat) T=5 localT=5 state=0
+22:07:31.514632 [TIMR] S1 accepted HB from S2 at T=5, reset election deadline=2025-10-31 22:07:32.349539 -0400 EDT m=+9.840377334
+22:07:31.565824 [HB] S0 broadcast heartbeat at T=2
+22:07:31.565825 [RPC] S2 <- S0 RequestVote timeout/no-reply T=5
+22:07:31.580990 [RPC] S2 -> S0 HB-once timeout/no-reply T=5
+22:07:31.612630 [RPC] S0 -> S2 HB timeout/no-reply T=2
+22:07:31.621109 [RPC] S0 -> S1 HB timeout/no-reply T=2
+22:07:31.643985 [HB] S2 broadcast heartbeat at T=5
+22:07:31.645256 [HB] S1 <- S2 AE(heartbeat) T=5 localT=5 state=0
+22:07:31.645504 [TIMR] S1 accepted HB from S2 at T=5, reset election deadline=2025-10-31 22:07:32.517396 -0400 EDT m=+10.008234001
+22:07:31.646769 [RPC] S2 -> S0 HB timeout/no-reply T=5
+22:07:31.696686 [HB] S0 broadcast heartbeat at T=2
+22:07:31.715365 [RPC] S0 -> S2 HB timeout/no-reply T=2
+22:07:31.770608 [RPC] S0 -> S1 HB timeout/no-reply T=2
+22:07:31.774672 [HB] S2 broadcast heartbeat at T=5
+22:07:31.775951 [HB] S1 <- S2 AE(heartbeat) T=5 localT=5 state=0
+22:07:31.776206 [TIMR] S1 accepted HB from S2 at T=5, reset election deadline=2025-10-31 22:07:32.6681 -0400 EDT m=+10.158938168
+22:07:31.802046 [RPC] S2 -> S0 HB timeout/no-reply T=5
+22:07:31.827781 [HB] S0 broadcast heartbeat at T=2
+22:07:31.896025 [RPC] S0 -> S1 HB timeout/no-reply T=2
+22:07:31.905837 [HB] S2 broadcast heartbeat at T=5
+22:07:31.907170 [HB] S1 <- S2 AE(heartbeat) T=5 localT=5 state=0
+22:07:31.907415 [TIMR] S1 accepted HB from S2 at T=5, reset election deadline=2025-10-31 22:07:32.725315 -0400 EDT m=+10.216153209
+22:07:31.917267 [RPC] S0 -> S2 HB timeout/no-reply T=2
+22:07:31.958014 [HB] S0 broadcast heartbeat at T=2
+22:07:31.984341 [RPC] S0 -> S2 HB timeout/no-reply T=2
+22:07:32.006208 [RPC] S2 -> S0 HB timeout/no-reply T=5
+22:07:32.037082 [HB] S2 broadcast heartbeat at T=5
+22:07:32.038244 [HB] S0 <- S2 AE(heartbeat) T=5 localT=2 state=2
+22:07:32.038386 [HB] S0 updates term: 2 -> 5 due to HB from S2
+22:07:32.038253 [HB] S1 <- S2 AE(heartbeat) T=5 localT=5 state=0
+22:07:32.038575 [LEAD] S0 become Follower: T 2 -> 5, voteTo=-1, deadline=2025-10-31 22:07:33.010465 -0400 EDT m=+10.501302459
+22:07:32.038706 [TIMR] S1 accepted HB from S2 at T=5, reset election deadline=2025-10-31 22:07:32.988553 -0400 EDT m=+10.479390334
+22:07:32.038826 [TIMR] S0 accepted HB from S2 at T=5, reset election deadline=2025-10-31 22:07:32.901674 -0400 EDT m=+10.392511334
+22:07:32.051636 [RPC] S0 -> S1 HB timeout/no-reply T=2
+22:07:32.089236 [LEAD] S0 stop heartbeats: state=0 localT=5 startT=2 killed=false
+22:07:32.167738 [HB] S2 broadcast heartbeat at T=5
+22:07:32.168912 [HB] S0 <- S2 AE(heartbeat) T=5 localT=5 state=0
+22:07:32.168934 [HB] S1 <- S2 AE(heartbeat) T=5 localT=5 state=0
+22:07:32.169178 [TIMR] S0 accepted HB from S2 at T=5, reset election deadline=2025-10-31 22:07:33.078056 -0400 EDT m=+10.568893584
+22:07:32.169290 [TIMR] S1 accepted HB from S2 at T=5, reset election deadline=2025-10-31 22:07:33.116137 -0400 EDT m=+10.606974751
+22:07:32.298164 [HB] S2 broadcast heartbeat at T=5
+22:07:32.299190 [HB] S0 <- S2 AE(heartbeat) T=5 localT=5 state=0
+22:07:32.299298 [HB] S1 <- S2 AE(heartbeat) T=5 localT=5 state=0
+22:07:32.299404 [TIMR] S0 accepted HB from S2 at T=5, reset election deadline=2025-10-31 22:07:33.327305 -0400 EDT m=+10.818142459
+22:07:32.299491 [TIMR] S1 accepted HB from S2 at T=5, reset election deadline=2025-10-31 22:07:33.175398 -0400 EDT m=+10.666235126
+22:07:32.428571 [HB] S2 broadcast heartbeat at T=5
+22:07:32.429625 [HB] S0 <- S2 AE(heartbeat) T=5 localT=5 state=0
+22:07:32.429717 [HB] S1 <- S2 AE(heartbeat) T=5 localT=5 state=0
+22:07:32.429835 [TIMR] S0 accepted HB from S2 at T=5, reset election deadline=2025-10-31 22:07:33.412736 -0400 EDT m=+10.903573001
+22:07:32.429915 [TIMR] S1 accepted HB from S2 at T=5, reset election deadline=2025-10-31 22:07:33.42882 -0400 EDT m=+10.919657126
+  ... Passed --   5.9  3  108    8956    0
+--- PASS: TestReElection3A (5.93s)
+=== RUN   TestManyElections3A
+22:07:32.458594 [TIMR] S0 init: state=0 term=0 voteTo=-1 HBT=130ms nextElection=2025-10-31 22:07:33.421496 -0400 EDT m=+10.912333709
+22:07:32.459223 [TIMR] S1 init: state=0 term=0 voteTo=-1 HBT=130ms nextElection=2025-10-31 22:07:33.297122 -0400 EDT m=+10.787959459
+22:07:32.459805 [TIMR] S2 init: state=0 term=0 voteTo=-1 HBT=130ms nextElection=2025-10-31 22:07:33.473704 -0400 EDT m=+10.964541334
+22:07:32.460266 [TIMR] S3 init: state=0 term=0 voteTo=-1 HBT=130ms nextElection=2025-10-31 22:07:33.405206 -0400 EDT m=+10.896043043
+22:07:32.460551 [TIMR] S4 init: state=0 term=0 voteTo=-1 HBT=130ms nextElection=2025-10-31 22:07:33.351505 -0400 EDT m=+10.842342751
+22:07:32.460904 [TIMR] S5 init: state=0 term=0 voteTo=-1 HBT=130ms nextElection=2025-10-31 22:07:33.389851 -0400 EDT m=+10.880688209
+22:07:32.461188 [TIMR] S6 init: state=0 term=0 voteTo=-1 HBT=130ms nextElection=2025-10-31 22:07:33.348138 -0400 EDT m=+10.838975876
+Test (3A): multiple elections ...
+22:07:32.559772 [LEAD] S2 stop heartbeats: state=2 localT=5 startT=5 killed=true
+22:07:33.311684 [TIMR] S1 election timeout at T0 (deadline=2025-10-31 22:07:33.297122 -0400 EDT m=+10.787959459) -> start election
+22:07:33.312020 [VOTE] S1 start election T=1 need=4 last=(idx=0,term=0)
+22:07:33.312105 [RPC] S1 -> S0 RequestVote send T=1 last=(0,0)
+22:07:33.312205 [RPC] S1 -> S2 RequestVote send T=1 last=(0,0)
+22:07:33.312296 [RPC] S1 -> S3 RequestVote send T=1 last=(0,0)
+22:07:33.312379 [RPC] S1 -> S4 RequestVote send T=1 last=(0,0)
+22:07:33.312463 [RPC] S1 -> S5 RequestVote send T=1 last=(0,0)
+22:07:33.312545 [RPC] S1 -> S6 RequestVote send T=1 last=(0,0)
+22:07:33.313314 [VOTE] S2 <- S1 RV args: T=1 last=(0,0) localT=0 voteTo=-1
+22:07:33.313604 [VOTE] S2 updates term: 0 -> 1 due to RV from S1
+22:07:33.313667 [VOTE] S5 <- S1 RV args: T=1 last=(0,0) localT=0 voteTo=-1
+22:07:33.313720 [VOTE] S5 updates term: 0 -> 1 due to RV from S1
+22:07:33.313715 [LEAD] S2 become Follower: T 0 -> 1, voteTo=-1, deadline=2025-10-31 22:07:34.097667 -0400 EDT m=+11.588503834
+22:07:33.313818 [VOTE] S6 <- S1 RV args: T=1 last=(0,0) localT=0 voteTo=-1
+22:07:33.313815 [LEAD] S5 become Follower: T 0 -> 1, voteTo=-1, deadline=2025-10-31 22:07:34.186768 -0400 EDT m=+11.677604626
+22:07:33.313872 [VOTE] S2 grants vote to S1 at T=1, reset election deadline=2025-10-31 22:07:34.361823 -0400 EDT m=+11.852659959
+22:07:33.313313 [VOTE] S3 <- S1 RV args: T=1 last=(0,0) localT=0 voteTo=-1
+22:07:33.313344 [VOTE] S0 <- S1 RV args: T=1 last=(0,0) localT=0 voteTo=-1
+22:07:33.313886 [VOTE] S6 updates term: 0 -> 1 due to RV from S1
+22:07:33.313898 [VOTE] S4 <- S1 RV args: T=1 last=(0,0) localT=0 voteTo=-1
+22:07:33.314128 [LEAD] S6 become Follower: T 0 -> 1, voteTo=-1, deadline=2025-10-31 22:07:34.15308 -0400 EDT m=+11.643916834
+22:07:33.313972 [VOTE] S5 grants vote to S1 at T=1, reset election deadline=2025-10-31 22:07:34.191922 -0400 EDT m=+11.682759459
+22:07:33.313988 [VOTE] S3 updates term: 0 -> 1 due to RV from S1
+22:07:33.314035 [VOTE] S0 updates term: 0 -> 1 due to RV from S1
+22:07:33.314157 [VOTE] S4 updates term: 0 -> 1 due to RV from S1
+22:07:33.314333 [LEAD] S3 become Follower: T 0 -> 1, voteTo=-1, deadline=2025-10-31 22:07:34.340285 -0400 EDT m=+11.831121793
+22:07:33.314391 [LEAD] S4 become Follower: T 0 -> 1, voteTo=-1, deadline=2025-10-31 22:07:34.267346 -0400 EDT m=+11.758183001
+22:07:33.314404 [VOTE] S1 got VOTE from S2 at T=1 (votes=2/4)
+22:07:33.314230 [VOTE] S6 grants vote to S1 at T=1, reset election deadline=2025-10-31 22:07:34.268183 -0400 EDT m=+11.759020001
+22:07:33.314483 [VOTE] S4 grants vote to S1 at T=1, reset election deadline=2025-10-31 22:07:34.218436 -0400 EDT m=+11.709273418
+22:07:33.314440 [VOTE] S3 grants vote to S1 at T=1, reset election deadline=2025-10-31 22:07:34.327393 -0400 EDT m=+11.818229626
+22:07:33.314619 [VOTE] S1 got VOTE from S5 at T=1 (votes=3/4)
+22:07:33.314659 [LEAD] S0 become Follower: T 0 -> 1, voteTo=-1, deadline=2025-10-31 22:07:34.194324 -0400 EDT m=+11.685161293
+22:07:33.314756 [VOTE] S0 grants vote to S1 at T=1, reset election deadline=2025-10-31 22:07:34.126711 -0400 EDT m=+11.617547668
+22:07:33.314952 [VOTE] S1 got VOTE from S3 at T=1 (votes=4/4)
+22:07:33.314999 [LEAD] S1 achieved majority at T=1 -> Leader (votes=4)
+22:07:33.315031 [HB] S1 immediate HB broadcast at T=1 (just became leader)
+22:07:33.315183 [VOTE] S1 got VOTE from S6 at T=1 (votes=5/4)
+22:07:33.315236 [VOTE] S1 got VOTE from S4 at T=1 (votes=6/4)
+22:07:33.315275 [VOTE] S1 got VOTE from S0 at T=1 (votes=7/4)
+22:07:33.315538 [HB] S3 <- S1 AE(heartbeat) T=1 localT=1 state=0
+22:07:33.315572 [HB] S5 <- S1 AE(heartbeat) T=1 localT=1 state=0
+22:07:33.315596 [HB] S6 <- S1 AE(heartbeat) T=1 localT=1 state=0
+22:07:33.315625 [HB] S0 <- S1 AE(heartbeat) T=1 localT=1 state=0
+22:07:33.315631 [TIMR] S3 accepted HB from S1 at T=1, reset election deadline=2025-10-31 22:07:34.294584 -0400 EDT m=+11.785421043
+22:07:33.315684 [TIMR] S6 accepted HB from S1 at T=1, reset election deadline=2025-10-31 22:07:34.135636 -0400 EDT m=+11.626472751
+22:07:33.315845 [TIMR] S5 accepted HB from S1 at T=1, reset election deadline=2025-10-31 22:07:34.212617 -0400 EDT m=+11.703454084
+22:07:33.315927 [HB] S2 <- S1 AE(heartbeat) T=1 localT=1 state=0
+22:07:33.315951 [HB] S4 <- S1 AE(heartbeat) T=1 localT=1 state=0
+22:07:33.316034 [TIMR] S4 accepted HB from S1 at T=1, reset election deadline=2025-10-31 22:07:34.092989 -0400 EDT m=+11.583826251
+22:07:33.316175 [TIMR] S2 accepted HB from S1 at T=1, reset election deadline=2025-10-31 22:07:34.352128 -0400 EDT m=+11.842964918
+22:07:33.316411 [TIMR] S0 accepted HB from S1 at T=1, reset election deadline=2025-10-31 22:07:34.273671 -0400 EDT m=+11.764508251
+22:07:33.445867 [HB] S1 broadcast heartbeat at T=1
+22:07:33.446959 [HB] S5 <- S1 AE(heartbeat) T=1 localT=1 state=0
+22:07:33.447033 [HB] S0 <- S1 AE(heartbeat) T=1 localT=1 state=0
+22:07:33.447073 [HB] S6 <- S1 AE(heartbeat) T=1 localT=1 state=0
+22:07:33.447189 [TIMR] S5 accepted HB from S1 at T=1, reset election deadline=2025-10-31 22:07:34.395088 -0400 EDT m=+11.885924543
+22:07:33.447283 [TIMR] S6 accepted HB from S1 at T=1, reset election deadline=2025-10-31 22:07:34.228192 -0400 EDT m=+11.719028668
+22:07:33.446973 [HB] S4 <- S1 AE(heartbeat) T=1 localT=1 state=0
+22:07:33.447660 [HB] S3 <- S1 AE(heartbeat) T=1 localT=1 state=0
+22:07:33.447721 [HB] S2 <- S1 AE(heartbeat) T=1 localT=1 state=0
+22:07:33.447671 [TIMR] S4 accepted HB from S1 at T=1, reset election deadline=2025-10-31 22:07:34.424571 -0400 EDT m=+11.915407793
+22:07:33.447862 [TIMR] S3 accepted HB from S1 at T=1, reset election deadline=2025-10-31 22:07:34.328759 -0400 EDT m=+11.819595626
+22:07:33.448012 [TIMR] S2 accepted HB from S1 at T=1, reset election deadline=2025-10-31 22:07:34.486808 -0400 EDT m=+11.977645084
+22:07:33.448145 [TIMR] S0 accepted HB from S1 at T=1, reset election deadline=2025-10-31 22:07:34.39414 -0400 EDT m=+11.884977376
+22:07:33.576966 [HB] S1 broadcast heartbeat at T=1
+22:07:33.591666 [RPC] S1 -> S2 HB timeout/no-reply T=1
+22:07:33.597170 [RPC] S1 -> S0 HB timeout/no-reply T=1
+22:07:33.602181 [RPC] S1 -> S4 HB timeout/no-reply T=1
+22:07:33.616537 [RPC] S1 -> S3 HB timeout/no-reply T=1
+22:07:33.641420 [RPC] S1 -> S5 HB timeout/no-reply T=1
+22:07:33.671702 [RPC] S1 -> S6 HB timeout/no-reply T=1
+22:07:33.707345 [HB] S1 broadcast heartbeat at T=1
+22:07:33.731003 [RPC] S1 -> S3 HB timeout/no-reply T=1
+22:07:33.750150 [RPC] S1 -> S5 HB timeout/no-reply T=1
+22:07:33.769065 [RPC] S1 -> S2 HB timeout/no-reply T=1
+22:07:33.769106 [RPC] S1 -> S4 HB timeout/no-reply T=1
+22:07:33.779387 [RPC] S1 -> S0 HB timeout/no-reply T=1
+22:07:33.781366 [RPC] S1 -> S6 HB timeout/no-reply T=1
+22:07:33.838586 [HB] S1 broadcast heartbeat at T=1
+22:07:33.842708 [RPC] S1 -> S0 HB timeout/no-reply T=1
+22:07:33.851253 [RPC] S1 -> S3 HB timeout/no-reply T=1
+22:07:33.876408 [RPC] S1 -> S2 HB timeout/no-reply T=1
+22:07:33.893381 [RPC] S1 -> S4 HB timeout/no-reply T=1
+22:07:33.896755 [RPC] S1 -> S5 HB timeout/no-reply T=1
+22:07:33.928405 [RPC] S1 -> S6 HB timeout/no-reply T=1
+22:07:33.969861 [HB] S1 broadcast heartbeat at T=1
+22:07:33.972552 [RPC] S1 -> S2 HB timeout/no-reply T=1
+22:07:33.975464 [RPC] S1 -> S5 HB timeout/no-reply T=1
+22:07:34.005478 [RPC] S1 -> S6 HB timeout/no-reply T=1
+22:07:34.013190 [RPC] S1 -> S3 HB timeout/no-reply T=1
+22:07:34.061850 [RPC] S1 -> S0 HB timeout/no-reply T=1
+22:07:34.064639 [RPC] S1 -> S4 HB timeout/no-reply T=1
+22:07:34.101043 [HB] S1 broadcast heartbeat at T=1
+22:07:34.123811 [RPC] S1 -> S6 HB timeout/no-reply T=1
+22:07:34.166174 [RPC] S1 -> S4 HB timeout/no-reply T=1
+22:07:34.173327 [RPC] S1 -> S5 HB timeout/no-reply T=1
+22:07:34.177936 [RPC] S1 -> S3 HB timeout/no-reply T=1
+22:07:34.196406 [RPC] S1 -> S2 HB timeout/no-reply T=1
+22:07:34.198714 [RPC] S1 -> S0 HB timeout/no-reply T=1
+22:07:34.231669 [HB] S1 broadcast heartbeat at T=1
+22:07:34.237668 [TIMR] S6 election timeout at T1 (deadline=2025-10-31 22:07:34.228192 -0400 EDT m=+11.719028668) -> start election
+22:07:34.237927 [VOTE] S6 start election T=2 need=4 last=(idx=0,term=0)
+22:07:34.238022 [RPC] S6 -> S0 RequestVote send T=2 last=(0,0)
+22:07:34.238100 [RPC] S6 -> S1 RequestVote send T=2 last=(0,0)
+22:07:34.238189 [RPC] S6 -> S2 RequestVote send T=2 last=(0,0)
+22:07:34.238257 [RPC] S6 -> S3 RequestVote send T=2 last=(0,0)
+22:07:34.238322 [RPC] S6 -> S4 RequestVote send T=2 last=(0,0)
+22:07:34.238398 [RPC] S6 -> S5 RequestVote send T=2 last=(0,0)
+22:07:34.239066 [VOTE] S0 <- S6 RV args: T=2 last=(0,0) localT=1 voteTo=1
+22:07:34.239167 [VOTE] S2 <- S6 RV args: T=2 last=(0,0) localT=1 voteTo=1
+22:07:34.239178 [VOTE] S0 updates term: 1 -> 2 due to RV from S6
+22:07:34.239270 [VOTE] S2 updates term: 1 -> 2 due to RV from S6
+22:07:34.239418 [LEAD] S0 become Follower: T 1 -> 2, voteTo=-1, deadline=2025-10-31 22:07:35.247311 -0400 EDT m=+12.738147834
+22:07:34.239439 [VOTE] S5 <- S6 RV args: T=2 last=(0,0) localT=1 voteTo=1
+22:07:34.239512 [VOTE] S3 <- S6 RV args: T=2 last=(0,0) localT=1 voteTo=1
+22:07:34.239573 [VOTE] S0 grants vote to S6 at T=2, reset election deadline=2025-10-31 22:07:35.133523 -0400 EDT m=+12.624360043
+22:07:34.239513 [LEAD] S2 become Follower: T 1 -> 2, voteTo=-1, deadline=2025-10-31 22:07:35.217346 -0400 EDT m=+12.708182626
+22:07:34.239569 [VOTE] S5 updates term: 1 -> 2 due to RV from S6
+22:07:34.239616 [VOTE] S3 updates term: 1 -> 2 due to RV from S6
+22:07:34.239739 [LEAD] S5 become Follower: T 1 -> 2, voteTo=-1, deadline=2025-10-31 22:07:35.036683 -0400 EDT m=+12.527519459
+22:07:34.239808 [VOTE] S2 grants vote to S6 at T=2, reset election deadline=2025-10-31 22:07:35.131658 -0400 EDT m=+12.622495001
+22:07:34.239871 [LEAD] S3 become Follower: T 1 -> 2, voteTo=-1, deadline=2025-10-31 22:07:35.289715 -0400 EDT m=+12.780551918
+22:07:34.239976 [VOTE] S3 grants vote to S6 at T=2, reset election deadline=2025-10-31 22:07:35.054921 -0400 EDT m=+12.545757959
+22:07:34.240032 [VOTE] S6 got VOTE from S0 at T=2 (votes=2/4)
+22:07:34.240037 [VOTE] S5 grants vote to S6 at T=2, reset election deadline=2025-10-31 22:07:35.055791 -0400 EDT m=+12.546627418
+22:07:34.240268 [VOTE] S6 got VOTE from S2 at T=2 (votes=3/4)
+22:07:34.240457 [VOTE] S6 got VOTE from S3 at T=2 (votes=4/4)
+22:07:34.240501 [LEAD] S6 achieved majority at T=2 -> Leader (votes=4)
+22:07:34.240529 [HB] S6 immediate HB broadcast at T=2 (just became leader)
+22:07:34.240680 [VOTE] S6 got VOTE from S5 at T=2 (votes=5/4)
+22:07:34.241021 [HB] S2 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:34.241065 [HB] S0 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:34.241070 [HB] S3 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:34.241079 [HB] S5 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:34.241121 [TIMR] S2 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.077074 -0400 EDT m=+12.567911126
+22:07:34.241224 [TIMR] S3 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.025173 -0400 EDT m=+12.516009918
+22:07:34.241168 [TIMR] S0 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:34.99712 -0400 EDT m=+12.487956293
+22:07:34.241282 [TIMR] S5 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.203212 -0400 EDT m=+12.694048668
+22:07:34.249217 [RPC] S1 -> S5 HB timeout/no-reply T=1
+22:07:34.252633 [RPC] S6 <- S4 RequestVote timeout/no-reply T=2
+22:07:34.261715 [RPC] S6 <- S1 RequestVote timeout/no-reply T=2
+22:07:34.275988 [RPC] S1 -> S0 HB timeout/no-reply T=1
+22:07:34.275985 [RPC] S1 -> S3 HB timeout/no-reply T=1
+22:07:34.285817 [RPC] S6 -> S4 HB-once timeout/no-reply T=2
+22:07:34.304331 [RPC] S1 -> S6 HB timeout/no-reply T=1
+22:07:34.307820 [RPC] S1 -> S2 HB timeout/no-reply T=1
+22:07:34.311673 [RPC] S1 -> S4 HB timeout/no-reply T=1
+22:07:34.337111 [RPC] S6 -> S1 HB-once timeout/no-reply T=2
+22:07:34.362627 [HB] S1 broadcast heartbeat at T=1
+22:07:34.371473 [HB] S6 broadcast heartbeat at T=2
+22:07:34.372458 [HB] S3 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:34.372494 [HB] S0 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:34.372632 [HB] S5 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:34.372675 [TIMR] S3 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.151566 -0400 EDT m=+12.642402376
+22:07:34.372670 [HB] S2 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:34.372793 [TIMR] S0 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.152618 -0400 EDT m=+12.643454793
+22:07:34.372950 [TIMR] S5 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.348742 -0400 EDT m=+12.839578918
+22:07:34.373071 [TIMR] S2 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.339898 -0400 EDT m=+12.830734418
+22:07:34.376658 [RPC] S1 -> S6 HB timeout/no-reply T=1
+22:07:34.383638 [RPC] S6 -> S1 HB timeout/no-reply T=2
+22:07:34.405109 [RPC] S1 -> S5 HB timeout/no-reply T=1
+22:07:34.409110 [RPC] S6 -> S4 HB timeout/no-reply T=2
+22:07:34.439141 [RPC] S1 -> S0 HB timeout/no-reply T=1
+22:07:34.440198 [TIMR] S4 election timeout at T1 (deadline=2025-10-31 22:07:34.424571 -0400 EDT m=+11.915407793) -> start election
+22:07:34.440449 [VOTE] S4 start election T=2 need=4 last=(idx=0,term=0)
+22:07:34.440529 [RPC] S4 -> S0 RequestVote send T=2 last=(0,0)
+22:07:34.440612 [RPC] S4 -> S1 RequestVote send T=2 last=(0,0)
+22:07:34.440696 [RPC] S4 -> S2 RequestVote send T=2 last=(0,0)
+22:07:34.440792 [RPC] S4 -> S3 RequestVote send T=2 last=(0,0)
+22:07:34.440856 [RPC] S4 -> S5 RequestVote send T=2 last=(0,0)
+22:07:34.440920 [RPC] S4 -> S6 RequestVote send T=2 last=(0,0)
+22:07:34.441081 [RPC] S4 <- S2 RequestVote timeout/no-reply T=2
+22:07:34.453231 [RPC] S1 -> S3 HB timeout/no-reply T=1
+22:07:34.453268 [RPC] S4 <- S1 RequestVote timeout/no-reply T=2
+22:07:34.456452 [RPC] S1 -> S2 HB timeout/no-reply T=1
+22:07:34.457328 [RPC] S1 -> S4 HB timeout/no-reply T=1
+22:07:34.471884 [RPC] S4 <- S6 RequestVote timeout/no-reply T=2
+22:07:34.478888 [RPC] S4 <- S3 RequestVote timeout/no-reply T=2
+22:07:34.480384 [RPC] S4 <- S5 RequestVote timeout/no-reply T=2
+22:07:34.492840 [HB] S1 broadcast heartbeat at T=1
+22:07:34.502673 [HB] S6 broadcast heartbeat at T=2
+22:07:34.503220 [RPC] S6 -> S4 HB timeout/no-reply T=2
+22:07:34.503767 [HB] S0 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:34.503877 [HB] S2 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:34.503995 [HB] S5 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:34.504056 [HB] S3 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:34.503980 [TIMR] S0 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.337878 -0400 EDT m=+12.828714418
+22:07:34.504166 [TIMR] S2 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.268987 -0400 EDT m=+12.759823834
+22:07:34.504287 [TIMR] S3 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.370152 -0400 EDT m=+12.860988418
+22:07:34.504443 [TIMR] S5 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.515091 -0400 EDT m=+13.005927376
+22:07:34.519306 [RPC] S1 -> S0 HB timeout/no-reply T=1
+22:07:34.524564 [RPC] S4 <- S0 RequestVote timeout/no-reply T=2
+22:07:34.524565 [RPC] S1 -> S2 HB timeout/no-reply T=1
+22:07:34.532955 [RPC] S1 -> S5 HB timeout/no-reply T=1
+22:07:34.550427 [RPC] S6 -> S1 HB timeout/no-reply T=2
+22:07:34.552717 [RPC] S1 -> S6 HB timeout/no-reply T=1
+22:07:34.568278 [RPC] S1 -> S3 HB timeout/no-reply T=1
+22:07:34.568313 [RPC] S1 -> S4 HB timeout/no-reply T=1
+22:07:34.623383 [HB] S1 broadcast heartbeat at T=1
+22:07:34.624674 [HB] S6 <- S1 AE(heartbeat) T=1 localT=2 state=2
+22:07:34.625023 [HB] S6 reject HB from S1: smaller term 1 < 2
+22:07:34.625270 [HB] S4 <- S1 AE(heartbeat) T=1 localT=2 state=1
+22:07:34.625325 [HB] S0 <- S1 AE(heartbeat) T=1 localT=2 state=0
+22:07:34.625509 [HB] S0 reject HB from S1: smaller term 1 < 2
+22:07:34.625323 [HB] S3 <- S1 AE(heartbeat) T=1 localT=2 state=0
+22:07:34.625403 [HB] S4 reject HB from S1: smaller term 1 < 2
+22:07:34.625659 [HB] S3 reject HB from S1: smaller term 1 < 2
+22:07:34.626367 [HB] S2 <- S1 AE(heartbeat) T=1 localT=2 state=0
+22:07:34.626435 [HB] S2 reject HB from S1: smaller term 1 < 2
+22:07:34.626602 [LEAD] S1 sees higher T=2 from S0 (HB-reply) -> Follower
+22:07:34.626716 [LEAD] S1 become Follower: T 1 -> 2, voteTo=-1, deadline=2025-10-31 22:07:35.467666 -0400 EDT m=+12.958502668
+22:07:34.633707 [HB] S6 broadcast heartbeat at T=2
+22:07:34.634216 [HB] S1 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:34.634242 [HB] S3 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:34.634354 [TIMR] S1 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.600306 -0400 EDT m=+13.091142793
+22:07:34.634281 [HB] S0 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:34.634319 [HB] S2 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:34.634546 [TIMR] S0 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.416496 -0400 EDT m=+12.907332001
+22:07:34.634422 [TIMR] S3 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.601372 -0400 EDT m=+13.092208876
+22:07:34.634534 [HB] S4 <- S6 AE(heartbeat) T=2 localT=2 state=1
+22:07:34.634632 [TIMR] S2 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.530583 -0400 EDT m=+13.021419668
+22:07:34.634787 [TIMR] S4 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.412742 -0400 EDT m=+12.903578293
+22:07:34.682024 [RPC] S1 -> S5 HB timeout/no-reply T=1
+22:07:34.702566 [RPC] S6 -> S5 HB timeout/no-reply T=2
+22:07:34.754035 [LEAD] S1 stop heartbeats: state=0 localT=2 startT=1 killed=false
+22:07:34.764183 [HB] S6 broadcast heartbeat at T=2
+22:07:34.765416 [HB] S2 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:34.765436 [HB] S0 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:34.765450 [HB] S1 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:34.765446 [HB] S4 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:34.765652 [TIMR] S2 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.555555 -0400 EDT m=+13.046391376
+22:07:34.765774 [TIMR] S0 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.771681 -0400 EDT m=+13.262517959
+22:07:34.765888 [TIMR] S1 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.596777 -0400 EDT m=+13.087613459
+22:07:34.766017 [HB] S3 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:34.766501 [TIMR] S3 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.782347 -0400 EDT m=+13.273183459
+22:07:34.766012 [TIMR] S4 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.720915 -0400 EDT m=+13.211751209
+22:07:34.863994 [RPC] S6 -> S5 HB timeout/no-reply T=2
+22:07:34.895435 [HB] S6 broadcast heartbeat at T=2
+22:07:34.896740 [HB] S4 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:34.896738 [HB] S1 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:34.896737 [HB] S2 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:34.896803 [HB] S3 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:34.897015 [TIMR] S4 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.885919 -0400 EDT m=+13.376755168
+22:07:34.897259 [TIMR] S2 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.859125 -0400 EDT m=+13.349961834
+22:07:34.897345 [TIMR] S3 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.878196 -0400 EDT m=+13.369032001
+22:07:34.897370 [HB] S0 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:34.897666 [TIMR] S0 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.898573 -0400 EDT m=+13.389409584
+22:07:34.897151 [TIMR] S1 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.883037 -0400 EDT m=+13.373873751
+22:07:34.911798 [RPC] S6 -> S5 HB timeout/no-reply T=2
+22:07:35.026757 [HB] S6 broadcast heartbeat at T=2
+22:07:35.027807 [HB] S1 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:35.027807 [HB] S0 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:35.027831 [HB] S4 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:35.028112 [TIMR] S0 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:36.051046 -0400 EDT m=+13.541882376
+22:07:35.027862 [HB] S2 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:35.028025 [TIMR] S1 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.961947 -0400 EDT m=+13.452783209
+22:07:35.028223 [TIMR] S4 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.913129 -0400 EDT m=+13.403965834
+22:07:35.028250 [HB] S3 <- S6 AE(heartbeat) T=2 localT=2 state=0
+22:07:35.028752 [TIMR] S3 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.827661 -0400 EDT m=+13.318497459
+22:07:35.028439 [TIMR] S2 accepted HB from S6 at T=2, reset election deadline=2025-10-31 22:07:35.932345 -0400 EDT m=+13.423181668
+22:07:35.051790 [RPC] S6 -> S5 HB timeout/no-reply T=2
+22:07:35.158006 [HB] S6 broadcast heartbeat at T=2
+22:07:35.211490 [RPC] S6 -> S0 HB timeout/no-reply T=2
+22:07:35.216868 [RPC] S6 -> S3 HB timeout/no-reply T=2
+22:07:35.216907 [RPC] S6 -> S2 HB timeout/no-reply T=2
+22:07:35.227629 [RPC] S6 -> S4 HB timeout/no-reply T=2
+22:07:35.239570 [RPC] S6 -> S1 HB timeout/no-reply T=2
+22:07:35.252292 [RPC] S6 -> S5 HB timeout/no-reply T=2
+22:07:35.289213 [HB] S6 broadcast heartbeat at T=2
+22:07:35.300689 [RPC] S6 -> S1 HB timeout/no-reply T=2
+22:07:35.300714 [RPC] S6 -> S2 HB timeout/no-reply T=2
+22:07:35.316625 [RPC] S6 -> S3 HB timeout/no-reply T=2
+22:07:35.343749 [RPC] S6 -> S0 HB timeout/no-reply T=2
+22:07:35.383673 [RPC] S6 -> S5 HB timeout/no-reply T=2
+22:07:35.386736 [RPC] S6 -> S4 HB timeout/no-reply T=2
+22:07:35.420112 [HB] S6 broadcast heartbeat at T=2
+22:07:35.423983 [RPC] S6 -> S4 HB timeout/no-reply T=2
+22:07:35.465232 [RPC] S6 -> S3 HB timeout/no-reply T=2
+22:07:35.470943 [RPC] S6 -> S2 HB timeout/no-reply T=2
+22:07:35.473914 [RPC] S6 -> S5 HB timeout/no-reply T=2
+22:07:35.478224 [RPC] S6 -> S0 HB timeout/no-reply T=2
+22:07:35.515668 [RPC] S6 -> S1 HB timeout/no-reply T=2
+22:07:35.522495 [TIMR] S5 election timeout at T2 (deadline=2025-10-31 22:07:35.515091 -0400 EDT m=+13.005927376) -> start election
+22:07:35.522632 [VOTE] S5 start election T=3 need=4 last=(idx=0,term=0)
+22:07:35.522666 [RPC] S5 -> S0 RequestVote send T=3 last=(0,0)
+22:07:35.522724 [RPC] S5 -> S1 RequestVote send T=3 last=(0,0)
+22:07:35.522763 [RPC] S5 -> S2 RequestVote send T=3 last=(0,0)
+22:07:35.522797 [RPC] S5 -> S3 RequestVote send T=3 last=(0,0)
+22:07:35.522829 [RPC] S5 -> S4 RequestVote send T=3 last=(0,0)
+22:07:35.522859 [RPC] S5 -> S6 RequestVote send T=3 last=(0,0)
+22:07:35.523195 [VOTE] S2 <- S5 RV args: T=3 last=(0,0) localT=2 voteTo=6
+22:07:35.523247 [VOTE] S3 <- S5 RV args: T=3 last=(0,0) localT=2 voteTo=6
+22:07:35.523297 [VOTE] S3 updates term: 2 -> 3 due to RV from S5
+22:07:35.523195 [VOTE] S1 <- S5 RV args: T=3 last=(0,0) localT=2 voteTo=-1
+22:07:35.523261 [VOTE] S2 updates term: 2 -> 3 due to RV from S5
+22:07:35.523386 [VOTE] S4 <- S5 RV args: T=3 last=(0,0) localT=2 voteTo=4
+22:07:35.523432 [VOTE] S4 updates term: 2 -> 3 due to RV from S5
+22:07:35.523363 [VOTE] S1 updates term: 2 -> 3 due to RV from S5
+22:07:35.523424 [LEAD] S2 become Follower: T 2 -> 3, voteTo=-1, deadline=2025-10-31 22:07:36.484394 -0400 EDT m=+13.975230126
+22:07:35.523365 [LEAD] S3 become Follower: T 2 -> 3, voteTo=-1, deadline=2025-10-31 22:07:36.528334 -0400 EDT m=+14.019169626
+22:07:35.523500 [LEAD] S4 become Follower: T 2 -> 3, voteTo=-1, deadline=2025-10-31 22:07:36.511464 -0400 EDT m=+14.002300043
+22:07:35.523526 [LEAD] S1 become Follower: T 2 -> 3, voteTo=-1, deadline=2025-10-31 22:07:36.453495 -0400 EDT m=+13.944331126
+22:07:35.523565 [VOTE] S2 grants vote to S5 at T=3, reset election deadline=2025-10-31 22:07:36.472528 -0400 EDT m=+13.963363751
+22:07:35.523662 [VOTE] S1 grants vote to S5 at T=3, reset election deadline=2025-10-31 22:07:36.34963 -0400 EDT m=+13.840466209
+22:07:35.523597 [VOTE] S3 grants vote to S5 at T=3, reset election deadline=2025-10-31 22:07:36.402566 -0400 EDT m=+13.893402376
+22:07:35.523634 [VOTE] S4 grants vote to S5 at T=3, reset election deadline=2025-10-31 22:07:36.336601 -0400 EDT m=+13.827436751
+22:07:35.524170 [VOTE] S5 got VOTE from S2 at T=3 (votes=2/4)
+22:07:35.524279 [VOTE] S5 got VOTE from S1 at T=3 (votes=3/4)
+22:07:35.524366 [VOTE] S5 got VOTE from S3 at T=3 (votes=4/4)
+22:07:35.524430 [LEAD] S5 achieved majority at T=3 -> Leader (votes=4)
+22:07:35.524485 [HB] S5 immediate HB broadcast at T=3 (just became leader)
+22:07:35.524597 [VOTE] S5 got VOTE from S4 at T=3 (votes=5/4)
+22:07:35.525232 [HB] S1 <- S5 AE(heartbeat) T=3 localT=3 state=0
+22:07:35.525294 [HB] S4 <- S5 AE(heartbeat) T=3 localT=3 state=0
+22:07:35.525253 [HB] S3 <- S5 AE(heartbeat) T=3 localT=3 state=0
+22:07:35.525339 [HB] S2 <- S5 AE(heartbeat) T=3 localT=3 state=0
+22:07:35.525380 [TIMR] S1 accepted HB from S5 at T=3, reset election deadline=2025-10-31 22:07:36.373318 -0400 EDT m=+13.864154001
+22:07:35.525434 [TIMR] S3 accepted HB from S5 at T=3, reset election deadline=2025-10-31 22:07:36.421376 -0400 EDT m=+13.912212418
+22:07:35.525480 [TIMR] S2 accepted HB from S5 at T=3, reset election deadline=2025-10-31 22:07:36.288431 -0400 EDT m=+13.779266751
+22:07:35.525555 [TIMR] S4 accepted HB from S5 at T=3, reset election deadline=2025-10-31 22:07:36.510346 -0400 EDT m=+14.001182459
+22:07:35.550537 [HB] S6 broadcast heartbeat at T=2
+22:07:35.568116 [RPC] S5 <- S6 RequestVote timeout/no-reply T=3
+22:07:35.568143 [RPC] S5 -> S6 HB-once timeout/no-reply T=3
+22:07:35.574255 [RPC] S6 -> S5 HB timeout/no-reply T=2
+22:07:35.574854 [RPC] S6 -> S0 HB timeout/no-reply T=2
+22:07:35.574884 [RPC] S6 -> S1 HB timeout/no-reply T=2
+22:07:35.602001 [RPC] S5 -> S0 HB-once timeout/no-reply T=3
+22:07:35.606111 [RPC] S6 -> S2 HB timeout/no-reply T=2
+22:07:35.610083 [RPC] S6 -> S3 HB timeout/no-reply T=2
+22:07:35.615504 [RPC] S5 <- S0 RequestVote timeout/no-reply T=3
+22:07:35.621127 [RPC] S6 -> S4 HB timeout/no-reply T=2
+22:07:35.655302 [HB] S5 broadcast heartbeat at T=3
+22:07:35.681108 [HB] S6 broadcast heartbeat at T=2
+22:07:35.688210 [RPC] S6 -> S4 HB timeout/no-reply T=2
+22:07:35.703414 [RPC] S6 -> S2 HB timeout/no-reply T=2
+22:07:35.710329 [RPC] S5 -> S6 HB timeout/no-reply T=3
+22:07:35.710664 [RPC] S5 -> S2 HB timeout/no-reply T=3
+22:07:35.720740 [RPC] S5 -> S4 HB timeout/no-reply T=3
+22:07:35.721529 [RPC] S6 -> S1 HB timeout/no-reply T=2
+22:07:35.727217 [RPC] S5 -> S3 HB timeout/no-reply T=3
+22:07:35.736269 [RPC] S5 -> S1 HB timeout/no-reply T=3
+22:07:35.749637 [RPC] S5 -> S0 HB timeout/no-reply T=3
+22:07:35.759654 [RPC] S6 -> S3 HB timeout/no-reply T=2
+22:07:35.776486 [RPC] S6 -> S5 HB timeout/no-reply T=2
+22:07:35.779530 [RPC] S6 -> S0 HB timeout/no-reply T=2
+22:07:35.786173 [HB] S5 broadcast heartbeat at T=3
+22:07:35.811679 [HB] S6 broadcast heartbeat at T=2
+22:07:35.819038 [RPC] S6 -> S3 HB timeout/no-reply T=2
+22:07:35.829748 [RPC] S5 -> S0 HB timeout/no-reply T=3
+22:07:35.838077 [RPC] S6 -> S5 HB timeout/no-reply T=2
+22:07:35.842233 [RPC] S5 -> S2 HB timeout/no-reply T=3
+22:07:35.850705 [RPC] S5 -> S1 HB timeout/no-reply T=3
+22:07:35.855722 [RPC] S5 -> S6 HB timeout/no-reply T=3
+22:07:35.874689 [RPC] S5 -> S3 HB timeout/no-reply T=3
+22:07:35.884120 [RPC] S5 -> S4 HB timeout/no-reply T=3
+22:07:35.884179 [RPC] S6 -> S2 HB timeout/no-reply T=2
+22:07:35.888679 [RPC] S6 -> S1 HB timeout/no-reply T=2
+22:07:35.897189 [RPC] S6 -> S0 HB timeout/no-reply T=2
+22:07:35.898311 [RPC] S6 -> S4 HB timeout/no-reply T=2
+22:07:35.917193 [HB] S5 broadcast heartbeat at T=3
+22:07:35.930688 [RPC] S5 -> S0 HB timeout/no-reply T=3
+22:07:35.932704 [RPC] S5 -> S3 HB timeout/no-reply T=3
+22:07:35.939926 [RPC] S5 -> S2 HB timeout/no-reply T=3
+22:07:35.942185 [HB] S6 broadcast heartbeat at T=2
+22:07:35.950623 [RPC] S5 -> S1 HB timeout/no-reply T=3
+22:07:35.964776 [RPC] S6 -> S2 HB timeout/no-reply T=2
+22:07:35.968970 [RPC] S6 -> S5 HB timeout/no-reply T=2
+22:07:35.978543 [RPC] S6 -> S4 HB timeout/no-reply T=2
+22:07:35.980949 [RPC] S5 -> S4 HB timeout/no-reply T=3
+22:07:35.985849 [RPC] S6 -> S0 HB timeout/no-reply T=2
+22:07:36.005532 [RPC] S5 -> S6 HB timeout/no-reply T=3
+22:07:36.005549 [RPC] S6 -> S3 HB timeout/no-reply T=2
+22:07:36.031582 [RPC] S6 -> S1 HB timeout/no-reply T=2
+22:07:36.048419 [HB] S5 broadcast heartbeat at T=3
+22:07:36.059305 [TIMR] S0 election timeout at T2 (deadline=2025-10-31 22:07:36.051046 -0400 EDT m=+13.541882376) -> start election
+22:07:36.059605 [VOTE] S0 start election T=3 need=4 last=(idx=0,term=0)
+22:07:36.059685 [RPC] S0 -> S1 RequestVote send T=3 last=(0,0)
+22:07:36.059770 [RPC] S0 -> S2 RequestVote send T=3 last=(0,0)
+22:07:36.059865 [RPC] S0 -> S3 RequestVote send T=3 last=(0,0)
+22:07:36.059957 [RPC] S0 -> S4 RequestVote send T=3 last=(0,0)
+22:07:36.060031 [RPC] S0 -> S5 RequestVote send T=3 last=(0,0)
+22:07:36.060098 [RPC] S0 -> S6 RequestVote send T=3 last=(0,0)
+22:07:36.060883 [VOTE] S3 <- S0 RV args: T=3 last=(0,0) localT=3 voteTo=5
+22:07:36.060872 [VOTE] S2 <- S0 RV args: T=3 last=(0,0) localT=3 voteTo=5
+22:07:36.060886 [VOTE] S4 <- S0 RV args: T=3 last=(0,0) localT=3 voteTo=5
+22:07:36.061119 [VOTE] S3 grants vote to S0 at T=3, reset election deadline=2025-10-31 22:07:37.049015 -0400 EDT m=+14.539851126
+22:07:36.061204 [VOTE] S2 grants vote to S0 at T=3, reset election deadline=2025-10-31 22:07:36.98611 -0400 EDT m=+14.476946084
+22:07:36.061259 [VOTE] S4 grants vote to S0 at T=3, reset election deadline=2025-10-31 22:07:37.079208 -0400 EDT m=+14.570044334
+22:07:36.061652 [VOTE] S0 got REJECT from S3 at T=3 (reply.Term=3)
+22:07:36.061716 [VOTE] S0 got REJECT from S2 at T=3 (reply.Term=3)
+22:07:36.061766 [VOTE] S0 got REJECT from S4 at T=3 (reply.Term=3)
+22:07:36.070812 [RPC] S5 -> S3 HB timeout/no-reply T=3
+22:07:36.072506 [HB] S6 broadcast heartbeat at T=2
+22:07:36.076537 [RPC] S0 <- S1 RequestVote timeout/no-reply T=3
+22:07:36.077005 [RPC] S5 -> S6 HB timeout/no-reply T=3
+22:07:36.081331 [RPC] S5 -> S4 HB timeout/no-reply T=3
+22:07:36.083074 [RPC] S5 -> S0 HB timeout/no-reply T=3
+22:07:36.091282 [RPC] S0 <- S6 RequestVote timeout/no-reply T=3
+22:07:36.094973 [RPC] S5 -> S1 HB timeout/no-reply T=3
+22:07:36.111028 [RPC] S6 -> S1 HB timeout/no-reply T=2
+22:07:36.134091 [RPC] S6 -> S4 HB timeout/no-reply T=2
+22:07:36.142812 [RPC] S5 -> S2 HB timeout/no-reply T=3
+22:07:36.149116 [RPC] S6 -> S0 HB timeout/no-reply T=2
+22:07:36.149674 [RPC] S0 <- S5 RequestVote timeout/no-reply T=3
+22:07:36.156413 [RPC] S6 -> S2 HB timeout/no-reply T=2
+22:07:36.161088 [RPC] S6 -> S3 HB timeout/no-reply T=2
+22:07:36.164159 [RPC] S6 -> S5 HB timeout/no-reply T=2
+22:07:36.179296 [HB] S5 broadcast heartbeat at T=3
+22:07:36.197662 [RPC] S5 -> S1 HB timeout/no-reply T=3
+22:07:36.201260 [RPC] S5 -> S3 HB timeout/no-reply T=3
+22:07:36.202866 [HB] S6 broadcast heartbeat at T=2
+22:07:36.206443 [RPC] S6 -> S1 HB timeout/no-reply T=2
+22:07:36.224880 [RPC] S5 -> S6 HB timeout/no-reply T=3
+22:07:36.232735 [RPC] S5 -> S4 HB timeout/no-reply T=3
+22:07:36.235051 [RPC] S5 -> S0 HB timeout/no-reply T=3
+22:07:36.262349 [RPC] S6 -> S3 HB timeout/no-reply T=2
+22:07:36.263902 [RPC] S5 -> S2 HB timeout/no-reply T=3
+22:07:36.271998 [RPC] S6 -> S4 HB timeout/no-reply T=2
+22:07:36.272514 [RPC] S6 -> S2 HB timeout/no-reply T=2
+22:07:36.273386 [RPC] S6 -> S0 HB timeout/no-reply T=2
+22:07:36.292947 [RPC] S6 -> S5 HB timeout/no-reply T=2
+22:07:36.310529 [HB] S5 broadcast heartbeat at T=3
+22:07:36.334076 [HB] S6 broadcast heartbeat at T=2
+22:07:36.335637 [RPC] S6 -> S2 HB timeout/no-reply T=2
+22:07:36.336097 [RPC] S5 -> S6 HB timeout/no-reply T=3
+22:07:36.340666 [RPC] S6 -> S1 HB timeout/no-reply T=2
+22:07:36.342330 [RPC] S5 -> S0 HB timeout/no-reply T=3
+22:07:36.345356 [RPC] S5 -> S3 HB timeout/no-reply T=3
+22:07:36.356027 [RPC] S5 -> S1 HB timeout/no-reply T=3
+22:07:36.358435 [RPC] S5 -> S4 HB timeout/no-reply T=3
+22:07:36.360233 [RPC] S5 -> S2 HB timeout/no-reply T=3
+22:07:36.385619 [RPC] S6 -> S0 HB timeout/no-reply T=2
+22:07:36.389534 [TIMR] S1 election timeout at T3 (deadline=2025-10-31 22:07:36.373318 -0400 EDT m=+13.864154001) -> start election
+22:07:36.389856 [VOTE] S1 start election T=4 need=4 last=(idx=0,term=0)
+22:07:36.389951 [RPC] S1 -> S0 RequestVote send T=4 last=(0,0)
+22:07:36.390044 [RPC] S1 -> S2 RequestVote send T=4 last=(0,0)
+22:07:36.390134 [RPC] S1 -> S3 RequestVote send T=4 last=(0,0)
+22:07:36.390217 [RPC] S1 -> S4 RequestVote send T=4 last=(0,0)
+22:07:36.390303 [RPC] S1 -> S5 RequestVote send T=4 last=(0,0)
+22:07:36.390372 [RPC] S1 -> S6 RequestVote send T=4 last=(0,0)
+22:07:36.394959 [RPC] S1 <- S2 RequestVote timeout/no-reply T=4
+22:07:36.401226 [RPC] S6 -> S5 HB timeout/no-reply T=2
+22:07:36.403787 [RPC] S1 <- S3 RequestVote timeout/no-reply T=4
+22:07:36.404751 [RPC] S6 -> S4 HB timeout/no-reply T=2
+22:07:36.405619 [RPC] S6 -> S3 HB timeout/no-reply T=2
+22:07:36.414651 [RPC] S1 <- S4 RequestVote timeout/no-reply T=4
+22:07:36.422499 [RPC] S1 <- S6 RequestVote timeout/no-reply T=4
+22:07:36.440696 [RPC] S1 <- S5 RequestVote timeout/no-reply T=4
+22:07:36.440712 [HB] S5 broadcast heartbeat at T=3
+22:07:36.444598 [RPC] S5 -> S1 HB timeout/no-reply T=3
+22:07:36.448899 [RPC] S1 <- S0 RequestVote timeout/no-reply T=4
+22:07:36.465097 [HB] S6 broadcast heartbeat at T=2
+22:07:36.475530 [RPC] S6 -> S2 HB timeout/no-reply T=2
+22:07:36.480917 [RPC] S5 -> S4 HB timeout/no-reply T=3
+22:07:36.487363 [RPC] S6 -> S4 HB timeout/no-reply T=2
+22:07:36.492535 [RPC] S5 -> S6 HB timeout/no-reply T=3
+22:07:36.496674 [RPC] S5 -> S2 HB timeout/no-reply T=3
+22:07:36.503287 [RPC] S6 -> S3 HB timeout/no-reply T=2
+22:07:36.517302 [RPC] S6 -> S1 HB timeout/no-reply T=2
+22:07:36.517551 [RPC] S6 -> S0 HB timeout/no-reply T=2
+22:07:36.520532 [RPC] S5 -> S0 HB timeout/no-reply T=3
+22:07:36.522377 [RPC] S5 -> S3 HB timeout/no-reply T=3
+22:07:36.541399 [RPC] S6 -> S5 HB timeout/no-reply T=2
+22:07:36.571254 [HB] S5 broadcast heartbeat at T=3
+22:07:36.582740 [RPC] S5 -> S4 HB timeout/no-reply T=3
+22:07:36.583998 [RPC] S5 -> S6 HB timeout/no-reply T=3
+22:07:36.595434 [HB] S6 broadcast heartbeat at T=2
+22:07:36.602275 [RPC] S6 -> S1 HB timeout/no-reply T=2
+22:07:36.615763 [RPC] S6 -> S5 HB timeout/no-reply T=2
+22:07:36.615795 [RPC] S5 -> S1 HB timeout/no-reply T=3
+22:07:36.619272 [RPC] S6 -> S4 HB timeout/no-reply T=2
+22:07:36.623211 [RPC] S5 -> S0 HB timeout/no-reply T=3
+22:07:36.627145 [RPC] S5 -> S2 HB timeout/no-reply T=3
+22:07:36.644489 [RPC] S6 -> S2 HB timeout/no-reply T=2
+22:07:36.653681 [RPC] S5 -> S3 HB timeout/no-reply T=3
+22:07:36.662959 [RPC] S6 -> S3 HB timeout/no-reply T=2
+22:07:36.665117 [RPC] S6 -> S0 HB timeout/no-reply T=2
+22:07:36.701985 [HB] S5 broadcast heartbeat at T=3
+22:07:36.726136 [HB] S6 broadcast heartbeat at T=2
+22:07:36.731120 [RPC] S6 -> S1 HB timeout/no-reply T=2
+22:07:36.739294 [RPC] S5 -> S0 HB timeout/no-reply T=3
+22:07:36.742696 [RPC] S5 -> S6 HB timeout/no-reply T=3
+22:07:36.742807 [RPC] S5 -> S4 HB timeout/no-reply T=3
+22:07:36.742763 [RPC] S6 -> S4 HB timeout/no-reply T=2
+22:07:36.750937 [RPC] S5 -> S1 HB timeout/no-reply T=3
+22:07:36.757213 [RPC] S6 -> S3 HB timeout/no-reply T=2
+22:07:36.763058 [RPC] S5 -> S2 HB timeout/no-reply T=3
+22:07:36.783496 [RPC] S6 -> S5 HB timeout/no-reply T=2
+22:07:36.792665 [RPC] S5 -> S3 HB timeout/no-reply T=3
+22:07:36.800590 [RPC] S6 -> S0 HB timeout/no-reply T=2
+22:07:36.801578 [RPC] S6 -> S2 HB timeout/no-reply T=2
+22:07:36.833176 [HB] S5 broadcast heartbeat at T=3
+22:07:36.837309 [RPC] S5 -> S3 HB timeout/no-reply T=3
+22:07:36.848763 [RPC] S5 -> S4 HB timeout/no-reply T=3
+22:07:36.853250 [RPC] S5 -> S2 HB timeout/no-reply T=3
+22:07:36.856658 [HB] S6 broadcast heartbeat at T=2
+22:07:36.863176 [RPC] S5 -> S1 HB timeout/no-reply T=3
+22:07:36.875679 [TIMR] S0 election timeout at T3 (deadline=2025-10-31 22:07:36.852503 -0400 EDT m=+14.343339168) -> start election
+22:07:36.875840 [VOTE] S0 start election T=4 need=4 last=(idx=0,term=0)
+22:07:36.875876 [RPC] S0 -> S1 RequestVote send T=4 last=(0,0)
+22:07:36.875908 [RPC] S0 -> S2 RequestVote send T=4 last=(0,0)
+22:07:36.875938 [RPC] S0 -> S3 RequestVote send T=4 last=(0,0)
+22:07:36.875982 [RPC] S0 -> S4 RequestVote send T=4 last=(0,0)
+22:07:36.876017 [RPC] S0 -> S5 RequestVote send T=4 last=(0,0)
+22:07:36.876047 [RPC] S0 -> S6 RequestVote send T=4 last=(0,0)
+22:07:36.876219 [RPC] S6 -> S2 HB timeout/no-reply T=2
+22:07:36.876275 [VOTE] S2 <- S0 RV args: T=4 last=(0,0) localT=3 voteTo=5
+22:07:36.876327 [VOTE] S4 <- S0 RV args: T=4 last=(0,0) localT=3 voteTo=5
+22:07:36.876333 [VOTE] S2 updates term: 3 -> 4 due to RV from S0
+22:07:36.876292 [VOTE] S3 <- S0 RV args: T=4 last=(0,0) localT=3 voteTo=5
+22:07:36.876438 [VOTE] S3 updates term: 3 -> 4 due to RV from S0
+22:07:36.876434 [LEAD] S2 become Follower: T 3 -> 4, voteTo=-1, deadline=2025-10-31 22:07:37.774403 -0400 EDT m=+15.265238751
+22:07:36.876374 [VOTE] S4 updates term: 3 -> 4 due to RV from S0
+22:07:36.876532 [VOTE] S2 grants vote to S0 at T=4, reset election deadline=2025-10-31 22:07:37.812488 -0400 EDT m=+15.303323293
+22:07:36.876538 [LEAD] S3 become Follower: T 3 -> 4, voteTo=-1, deadline=2025-10-31 22:07:37.735473 -0400 EDT m=+15.226308751
+22:07:36.876583 [LEAD] S4 become Follower: T 3 -> 4, voteTo=-1, deadline=2025-10-31 22:07:37.792506 -0400 EDT m=+15.283341584
+22:07:36.876655 [VOTE] S3 grants vote to S0 at T=4, reset election deadline=2025-10-31 22:07:37.801618 -0400 EDT m=+15.292453834
+22:07:36.876690 [VOTE] S4 grants vote to S0 at T=4, reset election deadline=2025-10-31 22:07:37.910662 -0400 EDT m=+15.401497001
+22:07:36.876879 [VOTE] S0 got VOTE from S2 at T=4 (votes=2/4)
+22:07:36.876969 [VOTE] S0 got VOTE from S3 at T=4 (votes=3/4)
+22:07:36.877005 [VOTE] S0 got VOTE from S4 at T=4 (votes=4/4)
+22:07:36.877037 [LEAD] S0 achieved majority at T=4 -> Leader (votes=4)
+22:07:36.877009 [RPC] S6 -> S1 HB timeout/no-reply T=2
+22:07:36.877061 [HB] S0 immediate HB broadcast at T=4 (just became leader)
+22:07:36.877439 [HB] S2 <- S0 AE(heartbeat) T=4 localT=4 state=0
+22:07:36.877467 [HB] S4 <- S0 AE(heartbeat) T=4 localT=4 state=0
+22:07:36.877442 [HB] S3 <- S0 AE(heartbeat) T=4 localT=4 state=0
+22:07:36.877527 [TIMR] S2 accepted HB from S0 at T=4, reset election deadline=2025-10-31 22:07:37.684486 -0400 EDT m=+15.175321084
+22:07:36.877562 [TIMR] S3 accepted HB from S0 at T=4, reset election deadline=2025-10-31 22:07:37.635528 -0400 EDT m=+15.126363209
+22:07:36.877606 [TIMR] S4 accepted HB from S0 at T=4, reset election deadline=2025-10-31 22:07:37.734509 -0400 EDT m=+15.225343959
+22:07:36.889789 [RPC] S5 -> S6 HB timeout/no-reply T=3
+22:07:36.898120 [RPC] S0 <- S5 RequestVote timeout/no-reply T=4
+22:07:36.900064 [RPC] S5 -> S0 HB timeout/no-reply T=3
+22:07:36.906950 [RPC] S0 -> S6 HB-once timeout/no-reply T=4
+22:07:36.914757 [RPC] S6 -> S5 HB timeout/no-reply T=2
+22:07:36.937514 [RPC] S6 -> S0 HB timeout/no-reply T=2
+22:07:36.939232 [RPC] S6 -> S3 HB timeout/no-reply T=2
+22:07:36.942477 [RPC] S6 -> S4 HB timeout/no-reply T=2
+22:07:36.951022 [RPC] S0 <- S1 RequestVote timeout/no-reply T=4
+22:07:36.954529 [RPC] S0 -> S5 HB-once timeout/no-reply T=4
+22:07:36.956472 [RPC] S0 -> S1 HB-once timeout/no-reply T=4
+22:07:36.964226 [HB] S5 broadcast heartbeat at T=3
+22:07:36.976334 [RPC] S0 <- S6 RequestVote timeout/no-reply T=4
+22:07:36.987183 [HB] S6 broadcast heartbeat at T=2
+22:07:36.996013 [RPC] S5 -> S2 HB timeout/no-reply T=3
+22:07:37.003953 [RPC] S6 -> S4 HB timeout/no-reply T=2
+22:07:37.007634 [HB] S0 broadcast heartbeat at T=4
+22:07:37.008716 [HB] S4 <- S0 AE(heartbeat) T=4 localT=4 state=0
+22:07:37.008717 [HB] S2 <- S0 AE(heartbeat) T=4 localT=4 state=0
+22:07:37.008717 [HB] S3 <- S0 AE(heartbeat) T=4 localT=4 state=0
+22:07:37.008917 [TIMR] S4 accepted HB from S0 at T=4, reset election deadline=2025-10-31 22:07:38.057815 -0400 EDT m=+15.548650168
+22:07:37.009019 [TIMR] S2 accepted HB from S0 at T=4, reset election deadline=2025-10-31 22:07:37.889905 -0400 EDT m=+15.380740459
+22:07:37.009112 [TIMR] S3 accepted HB from S0 at T=4, reset election deadline=2025-10-31 22:07:37.766984 -0400 EDT m=+15.257819584
+22:07:37.028382 [RPC] S0 -> S6 HB timeout/no-reply T=4
+22:07:37.031840 [RPC] S5 -> S4 HB timeout/no-reply T=3
+22:07:37.032542 [RPC] S5 -> S1 HB timeout/no-reply T=3
+22:07:37.032543 [RPC] S5 -> S3 HB timeout/no-reply T=3
+22:07:37.042811 [RPC] S6 -> S1 HB timeout/no-reply T=2
+22:07:37.047210 [RPC] S6 -> S2 HB timeout/no-reply T=2
+22:07:37.053179 [RPC] S5 -> S6 HB timeout/no-reply T=3
+22:07:37.054581 [RPC] S5 -> S0 HB timeout/no-reply T=3
+22:07:37.054865 [RPC] S6 -> S5 HB timeout/no-reply T=2
+22:07:37.061333 [RPC] S6 -> S0 HB timeout/no-reply T=2
+22:07:37.063942 [RPC] S6 -> S3 HB timeout/no-reply T=2
+22:07:37.076058 [RPC] S0 -> S5 HB timeout/no-reply T=4
+22:07:37.095339 [HB] S5 broadcast heartbeat at T=3
+22:07:37.106366 [RPC] S0 -> S1 HB timeout/no-reply T=4
+22:07:37.111956 [RPC] S5 -> S0 HB timeout/no-reply T=3
+22:07:37.118118 [HB] S6 broadcast heartbeat at T=2
+22:07:37.118227 [RPC] S6 -> S3 HB timeout/no-reply T=2
+22:07:37.127207 [RPC] S6 -> S1 HB timeout/no-reply T=2
+22:07:37.138795 [HB] S0 broadcast heartbeat at T=4
+22:07:37.139033 [HB] S4 <- S0 AE(heartbeat) T=4 localT=4 state=0
+22:07:37.139033 [HB] S5 <- S0 AE(heartbeat) T=4 localT=3 state=2
+22:07:37.139039 [HB] S2 <- S0 AE(heartbeat) T=4 localT=4 state=0
+22:07:37.139075 [TIMR] S4 accepted HB from S0 at T=4, reset election deadline=2025-10-31 22:07:37.895058 -0400 EDT m=+15.385893459
+22:07:37.139073 [HB] S5 updates term: 3 -> 4 due to HB from S0
+22:07:37.139109 [TIMR] S2 accepted HB from S0 at T=4, reset election deadline=2025-10-31 22:07:37.98709 -0400 EDT m=+15.477925626
+22:07:37.139127 [LEAD] S5 become Follower: T 3 -> 4, voteTo=-1, deadline=2025-10-31 22:07:37.91611 -0400 EDT m=+15.406945543
+22:07:37.139160 [TIMR] S5 accepted HB from S0 at T=4, reset election deadline=2025-10-31 22:07:37.934144 -0400 EDT m=+15.424979793
+22:07:37.141867 [RPC] S5 -> S2 HB timeout/no-reply T=3
+22:07:37.152273 [RPC] S5 -> S1 HB timeout/no-reply T=3
+22:07:37.152311 [RPC] S6 -> S5 HB timeout/no-reply T=2
+22:07:37.153376 [RPC] S6 -> S4 HB timeout/no-reply T=2
+22:07:37.157913 [RPC] S5 -> S3 HB timeout/no-reply T=3
+22:07:37.159718 [RPC] S5 -> S6 HB timeout/no-reply T=3
+22:07:37.169267 [RPC] S0 -> S3 HB timeout/no-reply T=4
+22:07:37.172964 [RPC] S5 -> S4 HB timeout/no-reply T=3
+22:07:37.201621 [RPC] S6 -> S2 HB timeout/no-reply T=2
+22:07:37.205732 [RPC] S6 -> S0 HB timeout/no-reply T=2
+22:07:37.210509 [RPC] S0 -> S6 HB timeout/no-reply T=4
+22:07:37.226426 [LEAD] S5 stop heartbeats: state=0 localT=4 startT=3 killed=false
+22:07:37.233167 [RPC] S0 -> S1 HB timeout/no-reply T=4
+22:07:37.249190 [HB] S6 broadcast heartbeat at T=2
+22:07:37.269856 [HB] S0 broadcast heartbeat at T=4
+22:07:37.269875 [RPC] S6 -> S0 HB timeout/no-reply T=2
+22:07:37.270082 [HB] S5 <- S0 AE(heartbeat) T=4 localT=4 state=0
+22:07:37.270095 [HB] S4 <- S0 AE(heartbeat) T=4 localT=4 state=0
+22:07:37.270082 [HB] S2 <- S0 AE(heartbeat) T=4 localT=4 state=0
+22:07:37.270117 [TIMR] S5 accepted HB from S0 at T=4, reset election deadline=2025-10-31 22:07:38.229097 -0400 EDT m=+15.719932043
+22:07:37.270132 [TIMR] S4 accepted HB from S0 at T=4, reset election deadline=2025-10-31 22:07:38.161114 -0400 EDT m=+15.651949418
+22:07:37.270147 [TIMR] S2 accepted HB from S0 at T=4, reset election deadline=2025-10-31 22:07:38.087131 -0400 EDT m=+15.577966626
+22:07:37.271950 [RPC] S6 -> S2 HB timeout/no-reply T=2
+22:07:37.287160 [RPC] S6 -> S3 HB timeout/no-reply T=2
+22:07:37.295024 [RPC] S6 -> S1 HB timeout/no-reply T=2
+22:07:37.324193 [RPC] S6 -> S4 HB timeout/no-reply T=2
+22:07:37.326072 [RPC] S6 -> S5 HB timeout/no-reply T=2
+22:07:37.331653 [RPC] S0 -> S3 HB timeout/no-reply T=4
+22:07:37.351107 [RPC] S0 -> S6 HB timeout/no-reply T=4
+22:07:37.360913 [TIMR] S1 election timeout at T4 (deadline=2025-10-31 22:07:37.345705 -0400 EDT m=+14.836540293) -> start election
+22:07:37.361166 [VOTE] S1 start election T=5 need=4 last=(idx=0,term=0)
+22:07:37.361246 [RPC] S1 -> S0 RequestVote send T=5 last=(0,0)
+22:07:37.361326 [RPC] S1 -> S2 RequestVote send T=5 last=(0,0)
+22:07:37.361422 [RPC] S1 -> S3 RequestVote send T=5 last=(0,0)
+22:07:37.361508 [RPC] S1 -> S4 RequestVote send T=5 last=(0,0)
+22:07:37.361578 [RPC] S1 -> S5 RequestVote send T=5 last=(0,0)
+22:07:37.361872 [RPC] S1 -> S6 RequestVote send T=5 last=(0,0)
+22:07:37.368520 [RPC] S0 -> S1 HB timeout/no-reply T=4
+22:07:37.376436 [RPC] S1 <- S3 RequestVote timeout/no-reply T=5
+22:07:37.379827 [HB] S6 broadcast heartbeat at T=2
+22:07:37.400091 [HB] S0 broadcast heartbeat at T=4
+22:07:37.400770 [HB] S2 <- S0 AE(heartbeat) T=4 localT=4 state=0
+22:07:37.400770 [HB] S4 <- S0 AE(heartbeat) T=4 localT=4 state=0
+22:07:37.400786 [HB] S5 <- S0 AE(heartbeat) T=4 localT=4 state=0
+22:07:37.400979 [TIMR] S4 accepted HB from S0 at T=4, reset election deadline=2025-10-31 22:07:38.265931 -0400 EDT m=+15.756766334
+22:07:37.400921 [TIMR] S2 accepted HB from S0 at T=4, reset election deadline=2025-10-31 22:07:38.365853 -0400 EDT m=+15.856688376
+22:07:37.401046 [TIMR] S5 accepted HB from S0 at T=4, reset election deadline=2025-10-31 22:07:38.206996 -0400 EDT m=+15.697831126
+22:07:37.402526 [RPC] S6 -> S1 HB timeout/no-reply T=2
+22:07:37.419972 [RPC] S1 <- S5 RequestVote timeout/no-reply T=5
+22:07:37.422145 [RPC] S1 <- S4 RequestVote timeout/no-reply T=5
+22:07:37.423537 [RPC] S6 -> S0 HB timeout/no-reply T=2
+22:07:37.424531 [RPC] S0 -> S6 HB timeout/no-reply T=4
+22:07:37.431118 [RPC] S0 -> S3 HB timeout/no-reply T=4
+22:07:37.434104 [RPC] S1 <- S0 RequestVote timeout/no-reply T=5
+22:07:37.438369 [RPC] S6 -> S5 HB timeout/no-reply T=2
+22:07:37.444170 [RPC] S6 -> S2 HB timeout/no-reply T=2
+22:07:37.449352 [RPC] S1 <- S2 RequestVote timeout/no-reply T=5
+22:07:37.456952 [RPC] S1 <- S6 RequestVote timeout/no-reply T=5
+22:07:37.465379 [RPC] S6 -> S3 HB timeout/no-reply T=2
+22:07:37.467754 [RPC] S6 -> S4 HB timeout/no-reply T=2
+22:07:37.475577 [RPC] S0 -> S1 HB timeout/no-reply T=4
+22:07:37.511008 [HB] S6 broadcast heartbeat at T=2
+22:07:37.531277 [HB] S0 broadcast heartbeat at T=4
+22:07:37.532292 [HB] S4 <- S0 AE(heartbeat) T=4 localT=4 state=0
+22:07:37.532361 [HB] S5 <- S0 AE(heartbeat) T=4 localT=4 state=0
+22:07:37.532319 [HB] S2 <- S0 AE(heartbeat) T=4 localT=4 state=0
+22:07:37.532531 [TIMR] S4 accepted HB from S0 at T=4, reset election deadline=2025-10-31 22:07:38.32542 -0400 EDT m=+15.816255543
+22:07:37.532649 [TIMR] S2 accepted HB from S0 at T=4, reset election deadline=2025-10-31 22:07:38.337541 -0400 EDT m=+15.828376501
+22:07:37.532775 [TIMR] S5 accepted HB from S0 at T=4, reset election deadline=2025-10-31 22:07:38.318473 -0400 EDT m=+15.809308459
+22:07:37.553736 [RPC] S6 -> S5 HB timeout/no-reply T=2
+22:07:37.555910 [RPC] S0 -> S1 HB timeout/no-reply T=4
+22:07:37.566523 [RPC] S6 -> S0 HB timeout/no-reply T=2
+22:07:37.566559 [RPC] S6 -> S2 HB timeout/no-reply T=2
+22:07:37.572250 [RPC] S6 -> S4 HB timeout/no-reply T=2
+22:07:37.575961 [RPC] S6 -> S3 HB timeout/no-reply T=2
+22:07:37.606455 [RPC] S6 -> S1 HB timeout/no-reply T=2
+22:07:37.613560 [RPC] S0 -> S3 HB timeout/no-reply T=4
+22:07:37.627679 [RPC] S0 -> S6 HB timeout/no-reply T=4
+22:07:37.642199 [HB] S6 broadcast heartbeat at T=2
+22:07:37.642507 [HB] S4 <- S6 AE(heartbeat) T=2 localT=4 state=0
+22:07:37.642528 [HB] S4 reject HB from S6: smaller term 2 < 4
+22:07:37.642604 [HB] S0 <- S6 AE(heartbeat) T=2 localT=4 state=2
+22:07:37.642593 [HB] S1 <- S6 AE(heartbeat) T=2 localT=5 state=1
+22:07:37.642620 [HB] S0 reject HB from S6: smaller term 2 < 4
+22:07:37.642638 [LEAD] S6 sees higher T=4 from S4 (HB-reply) -> Follower
+22:07:37.642668 [HB] S1 reject HB from S6: smaller term 2 < 5
+22:07:37.642715 [LEAD] S6 become Follower: T 2 -> 4, voteTo=-1, deadline=2025-10-31 22:07:38.565693 -0400 EDT m=+16.056528418
+22:07:37.642842 [LEAD] S6 sees higher T=5 from S1 (HB-reply) -> Follower
+22:07:37.642866 [LEAD] S6 become Follower: T 4 -> 5, voteTo=-1, deadline=2025-10-31 22:07:38.566852 -0400 EDT m=+16.057687043
+22:07:37.662545 [HB] S0 broadcast heartbeat at T=4
+22:07:37.663097 [HB] S1 <- S0 AE(heartbeat) T=4 localT=5 state=1
+22:07:37.663126 [HB] S1 reject HB from S0: smaller term 4 < 5
+22:07:37.663183 [HB] S4 <- S0 AE(heartbeat) T=4 localT=4 state=0
+22:07:37.663222 [TIMR] S4 accepted HB from S0 at T=4, reset election deadline=2025-10-31 22:07:38.497203 -0400 EDT m=+15.988037876
+22:07:37.663244 [LEAD] S0 sees higher T=5 from S1 (HB-reply) -> Follower
+22:07:37.663266 [RPC] S0 -> S2 HB timeout/no-reply T=4
+22:07:37.663270 [LEAD] S0 become Follower: T 4 -> 5, voteTo=-1, deadline=2025-10-31 22:07:38.597255 -0400 EDT m=+16.088090084
+22:07:37.663410 [HB] S6 <- S0 AE(heartbeat) T=4 localT=5 state=0
+22:07:37.663427 [HB] S6 reject HB from S0: smaller term 4 < 5
+22:07:37.693425 [RPC] S6 -> S5 HB timeout/no-reply T=2
+22:07:37.709420 [RPC] S6 -> S3 HB timeout/no-reply T=2
+22:07:37.717909 [RPC] S0 -> S3 HB timeout/no-reply T=4
+22:07:37.740480 [RPC] S6 -> S2 HB timeout/no-reply T=2
+22:07:37.754985 [RPC] S0 -> S5 HB timeout/no-reply T=4
+22:07:37.769935 [TIMR] S3 election timeout at T4 (deadline=2025-10-31 22:07:37.766984 -0400 EDT m=+15.257819584) -> start election
+22:07:37.770008 [VOTE] S3 start election T=5 need=4 last=(idx=0,term=0)
+22:07:37.770019 [RPC] S3 -> S0 RequestVote send T=5 last=(0,0)
+22:07:37.770036 [RPC] S3 -> S1 RequestVote send T=5 last=(0,0)
+22:07:37.770048 [RPC] S3 -> S2 RequestVote send T=5 last=(0,0)
+22:07:37.770059 [RPC] S3 -> S4 RequestVote send T=5 last=(0,0)
+22:07:37.770070 [RPC] S3 -> S5 RequestVote send T=5 last=(0,0)
+22:07:37.770078 [RPC] S3 -> S6 RequestVote send T=5 last=(0,0)
+22:07:37.771282 [RPC] S3 <- S5 RequestVote timeout/no-reply T=5
+22:07:37.772387 [LEAD] S6 stop heartbeats: state=0 localT=5 startT=2 killed=false
+22:07:37.781141 [RPC] S3 <- S6 RequestVote timeout/no-reply T=5
+22:07:37.793669 [LEAD] S0 stop heartbeats: state=0 localT=5 startT=4 killed=false
+22:07:37.837545 [RPC] S3 <- S2 RequestVote timeout/no-reply T=5
+22:07:37.841615 [RPC] S3 <- S0 RequestVote timeout/no-reply T=5
+22:07:37.847213 [RPC] S3 <- S1 RequestVote timeout/no-reply T=5
+22:07:37.847217 [RPC] S3 <- S4 RequestVote timeout/no-reply T=5
+22:07:38.312354 [TIMR] S1 election timeout at T5 (deadline=2025-10-31 22:07:38.307059 -0400 EDT m=+15.797893876) -> start election
+22:07:38.312439 [VOTE] S1 start election T=6 need=4 last=(idx=0,term=0)
+22:07:38.312452 [RPC] S1 -> S0 RequestVote send T=6 last=(0,0)
+22:07:38.312467 [RPC] S1 -> S2 RequestVote send T=6 last=(0,0)
+22:07:38.312484 [RPC] S1 -> S3 RequestVote send T=6 last=(0,0)
+22:07:38.312501 [RPC] S1 -> S4 RequestVote send T=6 last=(0,0)
+22:07:38.312511 [RPC] S1 -> S5 RequestVote send T=6 last=(0,0)
+22:07:38.312520 [RPC] S1 -> S6 RequestVote send T=6 last=(0,0)
+22:07:38.312713 [VOTE] S6 <- S1 RV args: T=6 last=(0,0) localT=5 voteTo=-1
+22:07:38.312713 [VOTE] S0 <- S1 RV args: T=6 last=(0,0) localT=5 voteTo=-1
+22:07:38.312753 [VOTE] S0 updates term: 5 -> 6 due to RV from S1
+22:07:38.312750 [VOTE] S4 <- S1 RV args: T=6 last=(0,0) localT=4 voteTo=0
+22:07:38.312789 [VOTE] S4 updates term: 4 -> 6 due to RV from S1
+22:07:38.312789 [LEAD] S0 become Follower: T 5 -> 6, voteTo=-1, deadline=2025-10-31 22:07:39.29477 -0400 EDT m=+16.785604543
+22:07:38.312731 [VOTE] S6 updates term: 5 -> 6 due to RV from S1
+22:07:38.312831 [LEAD] S6 become Follower: T 5 -> 6, voteTo=-1, deadline=2025-10-31 22:07:39.166815 -0400 EDT m=+16.657649376
+22:07:38.312837 [LEAD] S4 become Follower: T 4 -> 6, voteTo=-1, deadline=2025-10-31 22:07:39.173802 -0400 EDT m=+16.664636543
+22:07:38.312884 [VOTE] S4 grants vote to S1 at T=6, reset election deadline=2025-10-31 22:07:39.255868 -0400 EDT m=+16.746702376
+22:07:38.312863 [VOTE] S0 grants vote to S1 at T=6, reset election deadline=2025-10-31 22:07:39.110808 -0400 EDT m=+16.601642709
+22:07:38.312909 [VOTE] S6 grants vote to S1 at T=6, reset election deadline=2025-10-31 22:07:39.270846 -0400 EDT m=+16.761680959
+22:07:38.313064 [VOTE] S1 got VOTE from S0 at T=6 (votes=2/4)
+22:07:38.313094 [VOTE] S1 got VOTE from S4 at T=6 (votes=3/4)
+22:07:38.313116 [VOTE] S1 got VOTE from S6 at T=6 (votes=4/4)
+22:07:38.313137 [LEAD] S1 achieved majority at T=6 -> Leader (votes=4)
+22:07:38.313147 [HB] S1 immediate HB broadcast at T=6 (just became leader)
+22:07:38.313294 [HB] S0 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:38.313310 [HB] S6 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:38.313324 [HB] S4 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:38.313319 [TIMR] S0 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:39.131305 -0400 EDT m=+16.622139626
+22:07:38.313338 [TIMR] S6 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:39.167323 -0400 EDT m=+16.658157459
+22:07:38.313351 [TIMR] S4 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:39.309337 -0400 EDT m=+16.800171459
+22:07:38.338425 [TIMR] S5 election timeout at T4 (deadline=2025-10-31 22:07:38.318473 -0400 EDT m=+15.809308459) -> start election
+22:07:38.338469 [TIMR] S2 election timeout at T4 (deadline=2025-10-31 22:07:38.337541 -0400 EDT m=+15.828376501) -> start election
+22:07:38.338725 [VOTE] S5 start election T=5 need=4 last=(idx=0,term=0)
+22:07:38.338820 [RPC] S5 -> S0 RequestVote send T=5 last=(0,0)
+22:07:38.338821 [VOTE] S2 start election T=5 need=4 last=(idx=0,term=0)
+22:07:38.338908 [RPC] S5 -> S1 RequestVote send T=5 last=(0,0)
+22:07:38.338983 [RPC] S2 -> S0 RequestVote send T=5 last=(0,0)
+22:07:38.339084 [RPC] S5 -> S2 RequestVote send T=5 last=(0,0)
+22:07:38.339156 [RPC] S2 -> S1 RequestVote send T=5 last=(0,0)
+22:07:38.339319 [RPC] S2 -> S3 RequestVote send T=5 last=(0,0)
+22:07:38.339247 [RPC] S5 -> S3 RequestVote send T=5 last=(0,0)
+22:07:38.339469 [RPC] S5 -> S4 RequestVote send T=5 last=(0,0)
+22:07:38.339405 [RPC] S2 -> S4 RequestVote send T=5 last=(0,0)
+22:07:38.339545 [RPC] S5 -> S6 RequestVote send T=5 last=(0,0)
+22:07:38.339580 [RPC] S2 -> S5 RequestVote send T=5 last=(0,0)
+22:07:38.339679 [RPC] S2 -> S6 RequestVote send T=5 last=(0,0)
+22:07:38.348924 [RPC] S1 -> S3 HB-once timeout/no-reply T=6
+22:07:38.349045 [RPC] S2 <- S4 RequestVote timeout/no-reply T=5
+22:07:38.360840 [RPC] S2 <- S5 RequestVote timeout/no-reply T=5
+22:07:38.363771 [RPC] S1 <- S5 RequestVote timeout/no-reply T=6
+22:07:38.363843 [RPC] S5 <- S6 RequestVote timeout/no-reply T=5
+22:07:38.377242 [RPC] S5 <- S0 RequestVote timeout/no-reply T=5
+22:07:38.390064 [RPC] S2 <- S6 RequestVote timeout/no-reply T=5
+22:07:38.390598 [RPC] S5 <- S2 RequestVote timeout/no-reply T=5
+22:07:38.391474 [RPC] S5 <- S1 RequestVote timeout/no-reply T=5
+22:07:38.398372 [RPC] S1 <- S3 RequestVote timeout/no-reply T=6
+22:07:38.399969 [RPC] S5 <- S4 RequestVote timeout/no-reply T=5
+22:07:38.402493 [RPC] S1 -> S2 HB-once timeout/no-reply T=6
+22:07:38.409019 [RPC] S1 -> S5 HB-once timeout/no-reply T=6
+22:07:38.410829 [RPC] S1 <- S2 RequestVote timeout/no-reply T=6
+22:07:38.416865 [RPC] S2 <- S3 RequestVote timeout/no-reply T=5
+22:07:38.416958 [RPC] S5 <- S3 RequestVote timeout/no-reply T=5
+22:07:38.432458 [RPC] S2 <- S0 RequestVote timeout/no-reply T=5
+22:07:38.432475 [RPC] S2 <- S1 RequestVote timeout/no-reply T=5
+22:07:38.443479 [HB] S1 broadcast heartbeat at T=6
+22:07:38.444250 [HB] S4 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:38.444283 [HB] S0 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:38.444345 [TIMR] S4 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:39.394313 -0400 EDT m=+16.885147376
+22:07:38.444340 [HB] S6 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:38.444561 [TIMR] S6 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:39.204534 -0400 EDT m=+16.695368959
+22:07:38.444382 [TIMR] S0 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:39.235354 -0400 EDT m=+16.726189168
+22:07:38.448549 [RPC] S1 -> S5 HB timeout/no-reply T=6
+22:07:38.453323 [RPC] S1 -> S2 HB timeout/no-reply T=6
+22:07:38.508015 [RPC] S1 -> S3 HB timeout/no-reply T=6
+22:07:38.545031 [TIMR] S3 election timeout at T5 (deadline=2025-10-31 22:07:38.531982 -0400 EDT m=+16.022816709) -> start election
+22:07:38.545195 [VOTE] S3 start election T=6 need=4 last=(idx=0,term=0)
+22:07:38.545256 [RPC] S3 -> S0 RequestVote send T=6 last=(0,0)
+22:07:38.545314 [RPC] S3 -> S1 RequestVote send T=6 last=(0,0)
+22:07:38.545367 [RPC] S3 -> S2 RequestVote send T=6 last=(0,0)
+22:07:38.545418 [RPC] S3 -> S4 RequestVote send T=6 last=(0,0)
+22:07:38.545454 [RPC] S3 -> S5 RequestVote send T=6 last=(0,0)
+22:07:38.545490 [RPC] S3 -> S6 RequestVote send T=6 last=(0,0)
+22:07:38.573997 [HB] S1 broadcast heartbeat at T=6
+22:07:38.574680 [HB] S6 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:38.574680 [HB] S0 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:38.574680 [HB] S4 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:38.574821 [TIMR] S6 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:39.588769 -0400 EDT m=+17.079603584
+22:07:38.574863 [TIMR] S0 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:39.492816 -0400 EDT m=+16.983650376
+22:07:38.574932 [TIMR] S4 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:39.428884 -0400 EDT m=+16.919718959
+22:07:38.578012 [RPC] S3 <- S2 RequestVote timeout/no-reply T=6
+22:07:38.590545 [RPC] S3 <- S0 RequestVote timeout/no-reply T=6
+22:07:38.592694 [RPC] S1 -> S3 HB timeout/no-reply T=6
+22:07:38.592709 [RPC] S3 <- S5 RequestVote timeout/no-reply T=6
+22:07:38.602324 [RPC] S3 <- S6 RequestVote timeout/no-reply T=6
+22:07:38.603671 [RPC] S3 <- S1 RequestVote timeout/no-reply T=6
+22:07:38.611918 [RPC] S3 <- S4 RequestVote timeout/no-reply T=6
+22:07:38.629277 [RPC] S1 -> S5 HB timeout/no-reply T=6
+22:07:38.664809 [RPC] S1 -> S2 HB timeout/no-reply T=6
+22:07:38.704765 [HB] S1 broadcast heartbeat at T=6
+22:07:38.704983 [HB] S3 <- S1 AE(heartbeat) T=6 localT=6 state=1
+22:07:38.704997 [HB] S2 <- S1 AE(heartbeat) T=6 localT=5 state=1
+22:07:38.705010 [HB] S6 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:38.705017 [HB] S2 updates term: 5 -> 6 due to HB from S1
+22:07:38.705049 [TIMR] S6 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:39.713033 -0400 EDT m=+17.203867834
+22:07:38.705067 [LEAD] S2 become Follower: T 5 -> 6, voteTo=-1, deadline=2025-10-31 22:07:39.641051 -0400 EDT m=+17.131885959
+22:07:38.705015 [TIMR] S3 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:39.649998 -0400 EDT m=+17.140832918
+22:07:38.705101 [TIMR] S2 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:39.483082 -0400 EDT m=+16.973916709
+22:07:38.713644 [RPC] S1 -> S0 HB timeout/no-reply T=6
+22:07:38.736899 [RPC] S1 -> S5 HB timeout/no-reply T=6
+22:07:38.797963 [RPC] S1 -> S4 HB timeout/no-reply T=6
+22:07:38.835722 [HB] S1 broadcast heartbeat at T=6
+22:07:38.836369 [HB] S2 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:38.836403 [HB] S3 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:38.836464 [HB] S6 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:38.836478 [TIMR] S2 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:39.749424 -0400 EDT m=+17.240258418
+22:07:38.836542 [TIMR] S3 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:39.80145 -0400 EDT m=+17.292284168
+22:07:38.836599 [TIMR] S6 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:39.692513 -0400 EDT m=+17.183347834
+22:07:38.848123 [RPC] S1 -> S0 HB timeout/no-reply T=6
+22:07:38.873117 [RPC] S1 -> S5 HB timeout/no-reply T=6
+22:07:38.935371 [RPC] S1 -> S4 HB timeout/no-reply T=6
+22:07:38.966889 [HB] S1 broadcast heartbeat at T=6
+22:07:38.968029 [HB] S2 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:38.968036 [HB] S3 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:38.968042 [HB] S6 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:38.968355 [TIMR] S3 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:39.859239 -0400 EDT m=+17.350073584
+22:07:38.968377 [TIMR] S2 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:39.725155 -0400 EDT m=+17.215990043
+22:07:38.968499 [TIMR] S6 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:39.944318 -0400 EDT m=+17.435152293
+22:07:39.010653 [RPC] S1 -> S5 HB timeout/no-reply T=6
+22:07:39.013783 [RPC] S1 -> S4 HB timeout/no-reply T=6
+22:07:39.025422 [RPC] S1 -> S0 HB timeout/no-reply T=6
+22:07:39.098071 [HB] S1 broadcast heartbeat at T=6
+22:07:39.098344 [HB] S6 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:39.098344 [HB] S3 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:39.098347 [HB] S2 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:39.098410 [TIMR] S3 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:39.92939 -0400 EDT m=+17.420224626
+22:07:39.098430 [TIMR] S2 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:40.133411 -0400 EDT m=+17.624245876
+22:07:39.098389 [TIMR] S6 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:40.006368 -0400 EDT m=+17.497202376
+22:07:39.149319 [RPC] S1 -> S4 HB timeout/no-reply T=6
+22:07:39.155731 [RPC] S1 -> S0 HB timeout/no-reply T=6
+22:07:39.194488 [RPC] S1 -> S5 HB timeout/no-reply T=6
+22:07:39.228232 [HB] S1 broadcast heartbeat at T=6
+22:07:39.229297 [HB] S4 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:39.229320 [HB] S3 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:39.229457 [HB] S5 <- S1 AE(heartbeat) T=6 localT=5 state=1
+22:07:39.229509 [TIMR] S4 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:40.242407 -0400 EDT m=+17.733241751
+22:07:39.229549 [HB] S5 updates term: 5 -> 6 due to HB from S1
+22:07:39.229620 [TIMR] S3 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:40.002476 -0400 EDT m=+17.493310543
+22:07:39.229780 [LEAD] S5 become Follower: T 5 -> 6, voteTo=-1, deadline=2025-10-31 22:07:40.266687 -0400 EDT m=+17.757521418
+22:07:39.229970 [TIMR] S5 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:40.243876 -0400 EDT m=+17.734710876
+22:07:39.231006 [RPC] S1 -> S2 HB timeout/no-reply T=6
+22:07:39.268984 [RPC] S1 -> S0 HB timeout/no-reply T=6
+22:07:39.326267 [RPC] S1 -> S6 HB timeout/no-reply T=6
+22:07:39.359396 [HB] S1 broadcast heartbeat at T=6
+22:07:39.359648 [HB] S5 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:39.359648 [HB] S3 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:39.359686 [TIMR] S5 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:40.174668 -0400 EDT m=+17.665502584
+22:07:39.359648 [HB] S4 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:39.359712 [TIMR] S3 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:40.196696 -0400 EDT m=+17.687530501
+22:07:39.359733 [TIMR] S4 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:40.131717 -0400 EDT m=+17.622551751
+22:07:39.361771 [RPC] S1 -> S2 HB timeout/no-reply T=6
+22:07:39.376960 [RPC] S1 -> S0 HB timeout/no-reply T=6
+22:07:39.382128 [RPC] S1 -> S6 HB timeout/no-reply T=6
+22:07:39.490498 [HB] S1 broadcast heartbeat at T=6
+22:07:39.490915 [HB] S5 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:39.490951 [HB] S4 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:39.490970 [HB] S3 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:39.491028 [TIMR] S5 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:40.256971 -0400 EDT m=+17.747805126
+22:07:39.491051 [TIMR] S3 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:40.512024 -0400 EDT m=+18.002858084
+22:07:39.491113 [TIMR] S4 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:40.494999 -0400 EDT m=+17.985833626
+22:07:39.502785 [TIMR] S0 election timeout at T6 (deadline=2025-10-31 22:07:39.492816 -0400 EDT m=+16.983650376) -> start election
+22:07:39.502869 [VOTE] S0 start election T=7 need=4 last=(idx=0,term=0)
+22:07:39.502881 [RPC] S0 -> S1 RequestVote send T=7 last=(0,0)
+22:07:39.502899 [RPC] S0 -> S2 RequestVote send T=7 last=(0,0)
+22:07:39.502913 [RPC] S0 -> S3 RequestVote send T=7 last=(0,0)
+22:07:39.502923 [RPC] S0 -> S4 RequestVote send T=7 last=(0,0)
+22:07:39.502934 [RPC] S0 -> S5 RequestVote send T=7 last=(0,0)
+22:07:39.502944 [RPC] S0 -> S6 RequestVote send T=7 last=(0,0)
+22:07:39.503023 [RPC] S0 <- S6 RequestVote timeout/no-reply T=7
+22:07:39.505251 [RPC] S0 <- S1 RequestVote timeout/no-reply T=7
+22:07:39.508354 [RPC] S0 <- S5 RequestVote timeout/no-reply T=7
+22:07:39.536519 [RPC] S0 <- S4 RequestVote timeout/no-reply T=7
+22:07:39.536526 [RPC] S1 -> S6 HB timeout/no-reply T=6
+22:07:39.540213 [RPC] S1 -> S0 HB timeout/no-reply T=6
+22:07:39.549993 [RPC] S0 <- S2 RequestVote timeout/no-reply T=7
+22:07:39.578850 [RPC] S1 -> S2 HB timeout/no-reply T=6
+22:07:39.578859 [RPC] S0 <- S3 RequestVote timeout/no-reply T=7
+22:07:39.621633 [HB] S1 broadcast heartbeat at T=6
+22:07:39.622277 [HB] S3 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:39.622300 [HB] S5 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:39.622302 [HB] S4 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:39.622394 [TIMR] S3 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:40.551335 -0400 EDT m=+18.042169418
+22:07:39.622438 [TIMR] S5 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:40.590386 -0400 EDT m=+18.081220334
+22:07:39.622483 [TIMR] S4 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:40.402436 -0400 EDT m=+17.893269834
+22:07:39.628644 [RPC] S1 -> S2 HB timeout/no-reply T=6
+22:07:39.648974 [RPC] S1 -> S6 HB timeout/no-reply T=6
+22:07:39.719640 [RPC] S1 -> S0 HB timeout/no-reply T=6
+22:07:39.751976 [HB] S1 broadcast heartbeat at T=6
+22:07:39.753102 [HB] S4 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:39.753170 [HB] S6 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:39.753186 [HB] S3 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:39.753470 [TIMR] S3 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:40.541363 -0400 EDT m=+18.032197543
+22:07:39.753521 [TIMR] S4 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:40.5102 -0400 EDT m=+18.001033876
+22:07:39.753498 [TIMR] S6 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:40.538277 -0400 EDT m=+18.029111418
+22:07:39.784556 [RPC] S1 -> S2 HB timeout/no-reply T=6
+22:07:39.799276 [RPC] S1 -> S0 HB timeout/no-reply T=6
+22:07:39.806217 [RPC] S1 -> S5 HB timeout/no-reply T=6
+22:07:39.883187 [HB] S1 broadcast heartbeat at T=6
+22:07:39.883482 [HB] S6 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:39.883503 [HB] S4 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:39.883510 [HB] S3 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:39.883519 [TIMR] S6 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:40.694502 -0400 EDT m=+18.185336084
+22:07:39.883536 [TIMR] S4 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:40.91952 -0400 EDT m=+18.410353918
+22:07:39.883565 [TIMR] S3 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:40.913528 -0400 EDT m=+18.404362584
+22:07:39.888615 [RPC] S1 -> S2 HB timeout/no-reply T=6
+22:07:39.895132 [RPC] S1 -> S0 HB timeout/no-reply T=6
+22:07:39.975064 [RPC] S1 -> S5 HB timeout/no-reply T=6
+22:07:40.014270 [HB] S1 broadcast heartbeat at T=6
+22:07:40.014750 [HB] S6 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:40.014750 [HB] S4 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:40.014750 [HB] S3 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:40.014829 [TIMR] S6 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:41.036796 -0400 EDT m=+18.527630418
+22:07:40.014861 [TIMR] S4 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:40.905831 -0400 EDT m=+18.396664959
+22:07:40.014888 [TIMR] S3 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:40.94686 -0400 EDT m=+18.437694293
+22:07:40.048289 [RPC] S1 -> S5 HB timeout/no-reply T=6
+22:07:40.053136 [RPC] S1 -> S2 HB timeout/no-reply T=6
+22:07:40.093634 [RPC] S1 -> S0 HB timeout/no-reply T=6
+22:07:40.145154 [HB] S1 broadcast heartbeat at T=6
+22:07:40.145230 [TIMR] S2 election timeout at T6 (deadline=2025-10-31 22:07:40.133411 -0400 EDT m=+17.624245876) -> start election
+22:07:40.145543 [VOTE] S2 start election T=7 need=4 last=(idx=0,term=0)
+22:07:40.145681 [RPC] S2 -> S0 RequestVote send T=7 last=(0,0)
+22:07:40.145775 [RPC] S2 -> S1 RequestVote send T=7 last=(0,0)
+22:07:40.145855 [RPC] S2 -> S3 RequestVote send T=7 last=(0,0)
+22:07:40.145929 [RPC] S2 -> S4 RequestVote send T=7 last=(0,0)
+22:07:40.146004 [RPC] S2 -> S5 RequestVote send T=7 last=(0,0)
+22:07:40.146069 [RPC] S2 -> S6 RequestVote send T=7 last=(0,0)
+22:07:40.146380 [HB] S2 <- S1 AE(heartbeat) T=6 localT=7 state=1
+22:07:40.146451 [HB] S5 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:40.146543 [HB] S4 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:40.146660 [TIMR] S5 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:40.991549 -0400 EDT m=+18.482382918
+22:07:40.146751 [TIMR] S4 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:41.194657 -0400 EDT m=+18.685490626
+22:07:40.147142 [HB] S0 <- S1 AE(heartbeat) T=6 localT=7 state=1
+22:07:40.147204 [HB] S0 reject HB from S1: smaller term 6 < 7
+22:07:40.147504 [HB] S6 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:40.147580 [LEAD] S1 sees higher T=7 from S0 (HB-reply) -> Follower
+22:07:40.147606 [TIMR] S6 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:40.971557 -0400 EDT m=+18.462391001
+22:07:40.147672 [LEAD] S1 become Follower: T 6 -> 7, voteTo=-1, deadline=2025-10-31 22:07:40.973624 -0400 EDT m=+18.464458543
+22:07:40.146494 [HB] S2 reject HB from S1: smaller term 6 < 7
+22:07:40.147525 [HB] S3 <- S1 AE(heartbeat) T=6 localT=6 state=0
+22:07:40.147934 [TIMR] S3 accepted HB from S1 at T=6, reset election deadline=2025-10-31 22:07:41.152889 -0400 EDT m=+18.643722543
+22:07:40.148042 [VOTE] S1 <- S2 RV args: T=7 last=(0,0) localT=7 voteTo=-1
+22:07:40.148150 [VOTE] S0 <- S2 RV args: T=7 last=(0,0) localT=7 voteTo=0
+22:07:40.148045 [VOTE] S5 <- S2 RV args: T=7 last=(0,0) localT=6 voteTo=-1
+22:07:40.148245 [VOTE] S5 updates term: 6 -> 7 due to RV from S2
+22:07:40.148328 [LEAD] S5 become Follower: T 6 -> 7, voteTo=-1, deadline=2025-10-31 22:07:41.051283 -0400 EDT m=+18.542116668
+22:07:40.148423 [VOTE] S5 grants vote to S2 at T=7, reset election deadline=2025-10-31 22:07:40.905376 -0400 EDT m=+18.396209668
+22:07:40.148469 [VOTE] S4 <- S2 RV args: T=7 last=(0,0) localT=6 voteTo=1
+22:07:40.148521 [VOTE] S4 updates term: 6 -> 7 due to RV from S2
+22:07:40.148551 [VOTE] S3 <- S2 RV args: T=7 last=(0,0) localT=6 voteTo=3
+22:07:40.148242 [VOTE] S0 grants vote to S2 at T=7, reset election deadline=2025-10-31 22:07:40.930197 -0400 EDT m=+18.421030751
+22:07:40.148605 [LEAD] S4 become Follower: T 6 -> 7, voteTo=-1, deadline=2025-10-31 22:07:41.173558 -0400 EDT m=+18.664391793
+22:07:40.148700 [VOTE] S4 grants vote to S2 at T=7, reset election deadline=2025-10-31 22:07:41.110653 -0400 EDT m=+18.601486959
+22:07:40.148908 [VOTE] S6 <- S2 RV args: T=7 last=(0,0) localT=6 voteTo=1
+22:07:40.148955 [VOTE] S6 updates term: 6 -> 7 due to RV from S2
+22:07:40.149041 [LEAD] S6 become Follower: T 6 -> 7, voteTo=-1, deadline=2025-10-31 22:07:40.990997 -0400 EDT m=+18.481830876
+22:07:40.148151 [VOTE] S1 grants vote to S2 at T=7, reset election deadline=2025-10-31 22:07:41.012104 -0400 EDT m=+18.502938251
+22:07:40.148951 [VOTE] S2 got REJECT from S0 at T=7 (reply.Term=7)
+22:07:40.148598 [VOTE] S3 updates term: 6 -> 7 due to RV from S2
+22:07:40.149171 [VOTE] S2 got VOTE from S4 at T=7 (votes=2/4)
+22:07:40.149149 [VOTE] S6 grants vote to S2 at T=7, reset election deadline=2025-10-31 22:07:40.9831 -0400 EDT m=+18.473934168
+22:07:40.149225 [VOTE] S2 got VOTE from S5 at T=7 (votes=3/4)
+22:07:40.149359 [LEAD] S3 become Follower: T 6 -> 7, voteTo=-1, deadline=2025-10-31 22:07:41.046196 -0400 EDT m=+18.537030209
+22:07:40.149476 [VOTE] S3 grants vote to S2 at T=7, reset election deadline=2025-10-31 22:07:41.081429 -0400 EDT m=+18.572263001
+22:07:40.149558 [VOTE] S2 got VOTE from S1 at T=7 (votes=4/4)
+22:07:40.149605 [LEAD] S2 achieved majority at T=7 -> Leader (votes=4)
+22:07:40.149638 [HB] S2 immediate HB broadcast at T=7 (just became leader)
+22:07:40.149703 [VOTE] S2 got VOTE from S6 at T=7 (votes=5/4)
+22:07:40.149927 [VOTE] S2 got VOTE from S3 at T=7 (votes=6/4)
+22:07:40.150092 [HB] S1 <- S2 AE(heartbeat) T=7 localT=7 state=0
+22:07:40.150130 [HB] S4 <- S2 AE(heartbeat) T=7 localT=7 state=0
+22:07:40.150193 [TIMR] S1 accepted HB from S2 at T=7, reset election deadline=2025-10-31 22:07:41.120145 -0400 EDT m=+18.610979501
+22:07:40.150095 [HB] S0 <- S2 AE(heartbeat) T=7 localT=7 state=1
+22:07:40.150378 [TIMR] S0 accepted HB from S2 at T=7, reset election deadline=2025-10-31 22:07:40.942332 -0400 EDT m=+18.433166334
+22:07:40.150463 [TIMR] S4 accepted HB from S2 at T=7, reset election deadline=2025-10-31 22:07:41.024173 -0400 EDT m=+18.515007043
+22:07:40.150497 [HB] S6 <- S2 AE(heartbeat) T=7 localT=7 state=0
+22:07:40.150587 [TIMR] S6 accepted HB from S2 at T=7, reset election deadline=2025-10-31 22:07:41.061539 -0400 EDT m=+18.552373168
+22:07:40.150478 [HB] S5 <- S2 AE(heartbeat) T=7 localT=7 state=0
+22:07:40.150393 [HB] S3 <- S2 AE(heartbeat) T=7 localT=7 state=0
+22:07:40.150834 [TIMR] S5 accepted HB from S2 at T=7, reset election deadline=2025-10-31 22:07:41.044776 -0400 EDT m=+18.535609918
+22:07:40.150911 [TIMR] S3 accepted HB from S2 at T=7, reset election deadline=2025-10-31 22:07:40.919802 -0400 EDT m=+18.410635959
+22:07:40.275534 [LEAD] S1 stop heartbeats: state=0 localT=7 startT=6 killed=false
+22:07:40.280701 [HB] S2 broadcast heartbeat at T=7
+22:07:40.280927 [HB] S4 <- S2 AE(heartbeat) T=7 localT=7 state=0
+22:07:40.280939 [HB] S6 <- S2 AE(heartbeat) T=7 localT=7 state=0
+22:07:40.280966 [TIMR] S4 accepted HB from S2 at T=7, reset election deadline=2025-10-31 22:07:41.165947 -0400 EDT m=+18.656781209
+22:07:40.281022 [TIMR] S6 accepted HB from S2 at T=7, reset election deadline=2025-10-31 22:07:41.275956 -0400 EDT m=+18.766790334
+22:07:40.281030 [HB] S1 <- S2 AE(heartbeat) T=7 localT=7 state=0
+22:07:40.281031 [HB] S0 <- S2 AE(heartbeat) T=7 localT=7 state=0
+22:07:40.281048 [HB] S3 <- S2 AE(heartbeat) T=7 localT=7 state=0
+22:07:40.280932 [HB] S5 <- S2 AE(heartbeat) T=7 localT=7 state=0
+22:07:40.281063 [TIMR] S1 accepted HB from S2 at T=7, reset election deadline=2025-10-31 22:07:41.191048 -0400 EDT m=+18.681881709
+22:07:40.281110 [TIMR] S0 accepted HB from S2 at T=7, reset election deadline=2025-10-31 22:07:41.254095 -0400 EDT m=+18.744929251
+22:07:40.281144 [TIMR] S3 accepted HB from S2 at T=7, reset election deadline=2025-10-31 22:07:41.258129 -0400 EDT m=+18.748962668
+22:07:40.281172 [TIMR] S5 accepted HB from S2 at T=7, reset election deadline=2025-10-31 22:07:41.275156 -0400 EDT m=+18.765990126
+22:07:40.411466 [HB] S2 broadcast heartbeat at T=7
+22:07:40.412650 [HB] S3 <- S2 AE(heartbeat) T=7 localT=7 state=0
+22:07:40.412723 [HB] S1 <- S2 AE(heartbeat) T=7 localT=7 state=0
+22:07:40.412721 [HB] S5 <- S2 AE(heartbeat) T=7 localT=7 state=0
+22:07:40.412863 [TIMR] S3 accepted HB from S2 at T=7, reset election deadline=2025-10-31 22:07:41.437766 -0400 EDT m=+18.928600001
+22:07:40.412958 [TIMR] S5 accepted HB from S2 at T=7, reset election deadline=2025-10-31 22:07:41.458867 -0400 EDT m=+18.949701043
+22:07:40.413219 [TIMR] S1 accepted HB from S2 at T=7, reset election deadline=2025-10-31 22:07:41.326821 -0400 EDT m=+18.817654834
+22:07:40.413273 [HB] S4 <- S2 AE(heartbeat) T=7 localT=7 state=0
+22:07:40.412670 [HB] S0 <- S2 AE(heartbeat) T=7 localT=7 state=0
+22:07:40.413461 [TIMR] S4 accepted HB from S2 at T=7, reset election deadline=2025-10-31 22:07:41.173368 -0400 EDT m=+18.664201751
+22:07:40.413313 [HB] S6 <- S2 AE(heartbeat) T=7 localT=7 state=0
+22:07:40.413800 [TIMR] S0 accepted HB from S2 at T=7, reset election deadline=2025-10-31 22:07:41.237412 -0400 EDT m=+18.728246376
+22:07:40.413883 [TIMR] S6 accepted HB from S2 at T=7, reset election deadline=2025-10-31 22:07:41.165792 -0400 EDT m=+18.656626251
+22:07:40.542584 [HB] S2 broadcast heartbeat at T=7
+22:07:40.542798 [HB] S0 <- S2 AE(heartbeat) T=7 localT=7 state=0
+22:07:40.542820 [HB] S3 <- S2 AE(heartbeat) T=7 localT=7 state=0
+22:07:40.542832 [TIMR] S0 accepted HB from S2 at T=7, reset election deadline=2025-10-31 22:07:41.295816 -0400 EDT m=+18.786649459
+22:07:40.542851 [TIMR] S3 accepted HB from S2 at T=7, reset election deadline=2025-10-31 22:07:41.542836 -0400 EDT m=+19.033669793
+22:07:40.542822 [HB] S4 <- S2 AE(heartbeat) T=7 localT=7 state=0
+22:07:40.542910 [HB] S1 <- S2 AE(heartbeat) T=7 localT=7 state=0
+22:07:40.542909 [TIMR] S4 accepted HB from S2 at T=7, reset election deadline=2025-10-31 22:07:41.461894 -0400 EDT m=+18.952728209
+22:07:40.542919 [HB] S6 <- S2 AE(heartbeat) T=7 localT=7 state=0
+22:07:40.542825 [HB] S5 <- S2 AE(heartbeat) T=7 localT=7 state=0
+22:07:40.542943 [TIMR] S1 accepted HB from S2 at T=7, reset election deadline=2025-10-31 22:07:41.574928 -0400 EDT m=+19.065761709
+22:07:40.542974 [TIMR] S6 accepted HB from S2 at T=7, reset election deadline=2025-10-31 22:07:41.54696 -0400 EDT m=+19.037793334
+22:07:40.543016 [TIMR] S5 accepted HB from S2 at T=7, reset election deadline=2025-10-31 22:07:41.305965 -0400 EDT m=+18.796799001
+  ... Passed --   8.2  7  552   48078    0
+--- PASS: TestManyElections3A (8.20s)
+PASS
+22:07:40.673681 [LEAD] S2 stop heartbeats: state=2 localT=7 startT=7 killed=true
+ok  	cs351/raft	19.427s

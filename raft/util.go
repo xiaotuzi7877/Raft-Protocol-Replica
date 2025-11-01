@@ -3,7 +3,7 @@ package raft
 import "log"
 
 // Debugging
-const Debug = false
+const Debug = true // forcing no info into testn.txt
 
 func init() {
 	log.SetFlags(log.Lmicroseconds)

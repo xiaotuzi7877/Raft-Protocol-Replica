@@ -414,7 +414,7 @@ func (rf *Raft) startElectionLocked() {
 
 				// debug:
 				if DBG_VOTE {
-					DPrintf"[VOTE] S%d sees higher T=%d from S%d (rv-reply) -> Follower",
+					DPrintf("[VOTE] S%d sees higher T=%d from S%d (rv-reply) -> Follower",
 						rf.me, r.Term, server)
 				}
 
@@ -449,7 +449,7 @@ func (rf *Raft) startElectionLocked() {
 				}
 			} else {  // Debug logic: if not vote
 				if DBG_VOTE {
-					DPrintf"[VOTE] S%d got REJECT from S%d at T=%d (reply.Term=%d)",
+					DPrintf("[VOTE] S%d got REJECT from S%d at T=%d (reply.Term=%d)",
 						rf.me, server, rf.currentTerm, r.Term)
 				}
 			}

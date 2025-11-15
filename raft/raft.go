@@ -91,14 +91,21 @@ type Raft struct {
 	currentTerm int // 1.2 current term index
 	voteTo int // 1.2 who vote to 
 
-	//applyCh chan ApplyMsg // tester channle
-	
-	// 1.3 heartbeat control
+
 	electionDeadline time.Time
 	HBinterval time.Duration 
 
 	// 1.5 Log
 	log []LogEntry
+
+	// 2.1 new struct
+	applyCh chan ApplyMsg
+	commitIndex int // max log 1_based
+	lastApplied int 
+
+	// 2.1 Leader used, for each follower
+	nextIdx []int // next log index be sent
+	macthIdx []int // known largest log index
 
 }
 
@@ -457,6 +464,9 @@ func (rf *Raft) startElectionLocked() {
 							rf.me, rf.currentTerm, votes)
 					}
 
+					//2.1 call helper
+					rf.initLeaderVolatileLocked()
+
 					// 1.6 send HB to each other now!
 					rf.sendHeartbeatsOnceLocked()
 
@@ -677,8 +687,10 @@ func (rf *Raft) lastLogIndexTerm() (int, int) {
 	if n == 0 {
 		return 0, 0
 	}
-	lastIdx := n 
-	lastTerm := rf.log[n-1].Term
+	// 2.1 update: 1-based last log index
+	lastIdx := n -1
+	//lastTerm := rf.log[n-1].Term
+	lastTerm := rf.log[lastIdx].Term
 	return lastIdx, lastTerm
 }
 
@@ -693,12 +705,32 @@ func (rf *Raft) becomeFollowerLocked(term int) {
 	rf.state = Follower
 	rf.voteTo = -1
 	rf.resetElectionDeadline()
+
+	// 2.1 Update: downgrade as follower, clean leader-only txt
+	rf.nextIndex = nil
+    rf.matchIndex = nil
 	
 	// debug
 	if DBG_LEAD {
 		DPrintf("[LEAD] S%d become Follower: T %d -> %d, voteTo=-1, deadline=%v",
 			rf.me, oldTerm, rf.currentTerm, rf.electionDeadline)
 	}
+}
+
+// 2.1 New helper - after winning major vote
+func (rf *Raft) initLeaderVolatileLocked() {
+	// init nextIndex/macthIndex after become leader
+    np := len(rf.peers)
+    rf.nextIndex = make([]int, np)
+    rf.matchIndex = make([]int, np)
+
+    lastIdx, _ := rf.lastLogIndexTerm()
+    for i := 0; i < np; i++ {
+        rf.nextIndex[i] = lastIdx + 1
+        rf.matchIndex[i] = 0
+    }
+    // macth own last log
+    rf.matchIndex[rf.me] = lastIdx
 }
 
 

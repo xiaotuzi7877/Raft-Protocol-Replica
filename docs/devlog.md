@@ -217,3 +217,32 @@ go test -race also clean (no race). The randLock patch works.
 In TestReElection3A, found the storm point:
 * Now S0 and S2 time out ~100ms apart (no longer simultaneous) → split-vote storm gone.
 * Saw my new *** GRANTED VOTE *** prints → RequestVote fix active.
+
+* PART B
+
+Vatile and Leader State Initialization + 1-Based Log Indexing
+Implementation Details
+
+1. Added new state variables
+* applyCh chan ApplyMsg: channel for delivering committed entries to the service/tester.
+* commitIndex int, lastApplied int: standard Raft volatile state on all servers.
+* nextIndex []int, matchIndex []int: leader-only state tracking replication progress.
+
+2. Log initialization
+* Created a dummy log entry in Make(): rf.log = []LogEntry{{Term: 0}}
+  * This reserves log[0] as an unused placeholder, so all valid entries start at index 1.
+
+* Updated lastLogIndexTerm():
+* Initialization in Make()
+  * Store applyCh in the Raft instance.
+  * Initialize commitIndex = 0, lastApplied = 0.
+* Follower and Leader behavior changes
+  * Follower downgrade (becomeFollowerLocked):Clears nextIndex and matchIndex (since followers do not need them), but leaves commitIndex and lastApplied untouched.
+  * Leader promotion (initLeaderVolatileLocked): Called right after achieving majority in startElectionLocked().
+
+This prepares the leader to replicate new entries starting from its current log end.
+
+
+* The Raft instance now maintains per-role volatile states consistent with Figure 2 in the Raft paper.
+* Log indices are unified and future (PrevLogIndex, PrevLogTerm) checks will align cleanly with slice access.
+* This step does not yet implement Start(), replication, or commit advancement, but those will build directly on these structures.

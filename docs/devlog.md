@@ -246,3 +246,103 @@ This prepares the leader to replicate new entries starting from its current log 
 * The Raft instance now maintains per-role volatile states consistent with Figure 2 in the Raft paper.
 * Log indices are unified and future (PrevLogIndex, PrevLogTerm) checks will align cleanly with slice access.
 * This step does not yet implement Start(), replication, or commit advancement, but those will build directly on these structures.
+
+2.2 Generalized AppendEntries + Leader Start() path
+Enable real log replication in Part 3B by implementing full AppendEntries semantics and a unified send path that also covers heartbeats (empty Entries). Start(command) appends locally on the leader and triggers replication. We keep the 1-based log convention (dummy log[0]).
+
+Implementation Details
+1. RPC types add new arguments
+2. Heartbeat = AE with Entries == nil or len(Entries) == 0, but we still send PrevLog* and LeaderCommit.
+
+* Unified send path (leader)
+  * Replace any ad-hoc “heartbeat” calls with a single sendAppendEntries(peer, args, reply) flow.
+  * For each peer, compute:
+    * prev := rf.nextIndex[peer] - 1 (may be 0)
+    * PrevLogIndex = prev
+    * PrevLogTerm = rf.log[prev].Term (safe because of dummy at index 0)
+    * Entries = rf.log[rf.nextIndex[peer]:] (can be empty → heartbeat)
+    * LeaderCommit = rf.commitIndex
+  * The call may be issued by:
+    * immediate broadcast after Start(command),
+    * periodic leader loop (what used to be “heartbeats”).
+
+* Start(command) (leader only)
+Under lock: if not leader → return (-1, term, false).
+  * Return (index, term, true) immediately (non-blocking).
+  * After unlock, asynchronously trigger a replication round to all peers via the unified send path.
+
+* Follower: AppendEntries handler
+  * Term rules first: args.Term > rf.currentTerm → becomeFollowerLocked(args.Term)
+  * PrevLog check* (1-based with dummy):
+    * If  > lastIndex (follower log too short):
+      * reply.Success = false
+      * basic conflict hint (placeholder):
+    * Else if rf.log[].Term != args.PrevLogTerm:
+      * reply.Success = false
+      * basic conflict hint (placeholder):
+
+  * Match case: Compute the first new index: start :=  + 1
+    * If follower has entries beyond start-1, and they conflict with args.Entries, truncate:
+
+
+  * Commit advancement (follower): Application to applyCh is deferred to US3/US4; for now we only update commitIndex.
+
+* Heartbeat as AE
+Periodic leader loop now sends the same AE structure with Entries possibly empty.
+Always include LeaderCommit so followers can advance their commitIndex promptly.
+
+Touched Components
+* AppendEntriesArgs/Reply definitions
+* Leader send logic (unified sendAppendEntries(...) based on nextIndex
+* Start(command) implementation (append locally + async replicate
+* AppendEntries handler on follower (PrevLog* check, truncate/append, commit advance)
+* Leader’s periodic broadcaster (now uses the same AE path)
+
+2.3 Follower AE path — strict check, overwrite/append, commit advance
+Make follower AE fully spec-compliant: verify PrevLog*, fix divergent suffix, append new entries, then advance commit.
+
+Changes (concise)
+* Strict match:
+	* If  > lastIdx: Success=false, ConflictTerm=-1, ConflictIndex=lastIdx+1.
+	* Else if log[].Term != args.PrevLogTerm: Success=false, ConflictTerm=myPrevTerm, ConflictIndex=.
+* On match:
+	* Find first divergence from start := +1; truncate log at first mismatch.
+	* Append remaining args.Entries.
+	* lastNewIndex :=  + len(args.Entries).
+	* commitIndex = min(args.LeaderCommit, lastNewIndex).
+	* Success=true.
+	* Heartbeats: Entries empty ⇒ lastNewIndex == PrevLogIndex; still advance commitIndex with LeaderCommit.
+
+ 
+2.4 Start(cmd) and log replication
+
+Goal 
+*   Goal is to implement Start(), letting the leader accept commands and immediately try replicating them.
+*   The process seems to be two steps: store the command locally, then send it out.
+*   For sending, considered a new `doReplication` function. But the existing `sendHeartbeatsOnceLocked` is very similar. It already iterates peers to send messages.
+*   Avoid copy-paste code. Better to just upgrade the existing function.
+    *   Old logic: only sends empty heartbeats (Entries: nil).
+    *   New logic: check nextIndex for each peer. If there are new logs, pack them. Otherwise, send an empty heartbeat.
+*   The plan: Start() will just call this upgraded `sendHeartbeatsOnceLocked`.
+
+changes
+1. Start() function
+*   The entry point. Logic is straightforward.
+*   Lock -> append command to rf.log -> update leader's own matchIdx and nextIdx.
+*   Crucial step: call sendHeartbeatsOnceLocked() to trigger replication. This is done while holding the lock.
+
+1. Refactoring sendHeartbeatsOnceLocked
+*   This function becomes the main engine for replication.
+*   Deadlock fix: Start() already holds the lock. If this function also locks at the top, it's a deadlock.
+    *   Solution: remove the lock from the function's start. Re-acquire it inside the go func that handles the reply.
+*   Dynamic Entries: no more hardcoded Entries: nil.
+    *   Entries are now calculated per-peer: `entries = rf.log[rf.nextIdx[peer]:]`.
+    *   PrevLogIndex and PrevLogTerm also calculated per-peer, based on nextIdx - 1. Not a single lastIdx anymore.
+*   Reply Handling (simple version for now):
+    *   On Success: advance nextIdx and matchIdx.
+    *   On Failure: just decrement nextIdx. It's slow, but simple and less error-prone.
+
+Notes
+*   Variable name confusion. Mixed up PrevLogIdx and PrevLogIndex. Compiler errors helped fix it by aligning with struct definitions.
+*   Closure variable trap in the for loop. Almost used the loop's `args` variable directly in the go func.
+    *   Fixed by passing args and reply as parameters to the goroutine, ensuring each gets its own copy.

@@ -26,7 +26,9 @@ import (
 	"cs351/labrpc"
 )
 
-/* 1.8 fix: rand global race issue
+/*
+	1.8 fix: rand global race issue
+
 when s1 and s2 timeout at the same time -> call rand.Seed() -> data race
 just add a global lock -> once only one can read rand
 */
@@ -35,18 +37,16 @@ var randLock sync.Mutex
 // ===== Debug logger =====
 
 const (
-    DBG_VOTE = true  // vote/election
-    DBG_LEAD = true  // become/lose leader
-    DBG_RPC  = true  // RPC 
-    DBG_HB   = true  // HB
-    DBG_LOG  = true  // log compare
-    DBG_WARN = true  // warning messg
+	DBG_VOTE = true // vote/election
+	DBG_LEAD = true // become/lose leader
+	DBG_RPC  = true // RPC
+	DBG_HB   = true // HB
+	DBG_LOG  = true // log compare
+	DBG_WARN = true // warning messg
 
 	//missing timeout
-	DBG_TIMR = true  // timeout
+	DBG_TIMR = true // timeout
 )
-
-
 
 // As each Raft peer becomes aware that successive log entries are
 // committed, the peer should send an ApplyMsg to the service (or
@@ -59,8 +59,9 @@ type ApplyMsg struct {
 	CommandIndex int
 }
 
-//1.1 enable GetState()
+// 1.1 enable GetState()
 type State int
+
 const (
 	Follower State = iota
 	Candidate
@@ -87,25 +88,24 @@ type Raft struct {
 	2. Volatile tstae on all server
 	3. Volatile state on Leaders
 	*/
-	state State // 1.1 current role
-	currentTerm int // 1.2 current term index
-	voteTo int // 1.2 who vote to 
-
+	state       State // 1.1 current role
+	currentTerm int   // 1.2 current term index
+	voteTo      int   // 1.2 who vote to
 
 	electionDeadline time.Time
-	HBinterval time.Duration 
+	HBinterval       time.Duration
 
 	// 1.5 Log
 	log []LogEntry
 
 	// 2.1 new struct
-	applyCh chan ApplyMsg
+	applyCh     chan ApplyMsg
 	commitIndex int // max log 1_based
-	lastApplied int 
+	lastApplied int
 
 	// 2.1 Leader used, for each follower
-	nextIdx []int // next log index be sent
-	macthIdx []int // known largest log index
+	nextIdx  []int // next log index be sent
+	matchIdx []int // known largest log index
 
 }
 
@@ -127,7 +127,7 @@ func (rf *Raft) GetState() (int, bool) {
 	return term, false
 }
 
-// 1.1 HF 
+// 1.1 HF
 // for rf var, data race require LOCK!!
 func stateIsLNoLock(s State) bool {
 	if s == Leader {
@@ -136,15 +136,13 @@ func stateIsLNoLock(s State) bool {
 	return false
 }
 
-
-
 // Example RequestVote RPC arguments structure.
 // Field names must start with capital letters!
 type RequestVoteArgs struct {
 	// Your data here (3A, 3B).
 
 	// 1.3 RequestVote RPC return
-	Term int // candidate's term
+	Term         int // candidate's term
 	CandidateId  int // candidate's peers index
 	LastLogIndex int // candidates's last log index
 	LastLogTerm  int // candidates's last log term
@@ -155,15 +153,15 @@ type RequestVoteArgs struct {
 type RequestVoteReply struct {
 	// Your data here (3A).
 	// 1.3 RequestVote RPC return
-	Term int  // reciever's current term
+	Term      int  // reciever's current term
 	GrantVote bool // wheather to vote to this candidate
 }
 
 // Example RequestVote RPC handler.
 func (rf *Raft) RequestVote(args *RequestVoteArgs, reply *RequestVoteReply) {
 	// Your code here (3A, 3B).
-	// 1.3 
-	// lock on 
+	// 1.3
+	// lock on
 	rf.mu.Lock()
 	defer rf.mu.Unlock()
 
@@ -177,7 +175,6 @@ func (rf *Raft) RequestVote(args *RequestVoteArgs, reply *RequestVoteReply) {
 			rf.me, args.CandidateId, args.Term, args.LastLogIndex, args.LastLogTerm, rf.currentTerm, rf.voteTo)
 	}
 
-
 	// if smaller term -> reject
 	if args.Term < rf.currentTerm {
 		//debug
@@ -185,7 +182,7 @@ func (rf *Raft) RequestVote(args *RequestVoteArgs, reply *RequestVoteReply) {
 			DPrintf("[VOTE] S%d reject S%d: smaller term %d < %d",
 				rf.me, args.CandidateId, args.Term, rf.currentTerm)
 		}
-		return 
+		return
 	}
 
 	// if bigger term -> accect, update CurrentT, clear GrantV
@@ -203,7 +200,7 @@ func (rf *Raft) RequestVote(args *RequestVoteArgs, reply *RequestVoteReply) {
 				rf.me, rf.currentTerm, args.Term, args.CandidateId)
 		}
 
-		// 1.6 
+		// 1.6
 		rf.becomeFollowerLocked(args.Term)
 		reply.Term = rf.currentTerm
 	}
@@ -214,12 +211,12 @@ func (rf *Raft) RequestVote(args *RequestVoteArgs, reply *RequestVoteReply) {
 	if args.LastLogTerm > myTerm {
 		cUpToDate = true
 		if DBG_LOG {
-		DPrintf("[LOG] S%d RV compare: cand(last=%d,%d) vs mine(%d,%d) -> cUpToDate=%v",
-			rf.me, args.LastLogIndex, args.LastLogTerm, myIdx, myTerm, cUpToDate)
-	}
+			DPrintf("[LOG] S%d RV compare: cand(last=%d,%d) vs mine(%d,%d) -> cUpToDate=%v",
+				rf.me, args.LastLogIndex, args.LastLogTerm, myIdx, myTerm, cUpToDate)
+		}
 	} else if (args.LastLogTerm == myTerm) && (args.LastLogIndex >= myIdx) {
 		cUpToDate = true
-		
+
 		/* 1.8 bug fixed!!
 		timeout should not be reset here
 		rf.resetElectionDeadline()
@@ -228,7 +225,7 @@ func (rf *Raft) RequestVote(args *RequestVoteArgs, reply *RequestVoteReply) {
 		if DBG_VOTE {
 			DPrintf("[VOTE] S%d grants vote to S%d at T=%d, reset election deadline=%v",
 				rf.me, args.CandidateId, rf.currentTerm, rf.electionDeadline)
-		}		
+		}
 	} else {
 		// candidate with old log info -> not vote
 		cUpToDate = false
@@ -240,7 +237,7 @@ func (rf *Raft) RequestVote(args *RequestVoteArgs, reply *RequestVoteReply) {
 		}
 	}
 
-	// no vote made in this term 
+	// no vote made in this term
 	// update in 1.4: only vote when not vote yet / vote to it and vote when candidate is not older term
 	// 1.8 fix: extreme issue: correct logic: (i did notb vote OR i vote you) AND (your log term must be latest)
 	if (rf.voteTo == -1 || rf.voteTo == args.CandidateId) && cUpToDate {
@@ -252,9 +249,9 @@ func (rf *Raft) RequestVote(args *RequestVoteArgs, reply *RequestVoteReply) {
 
 		// Debug:
 		if DBG_VOTE {
-            DPrintf("[VOTE] S%d *** GRANTED VOTE *** to S%d at T=%d, reset election deadline",
-                rf.me, args.CandidateId, rf.currentTerm)
-        }
+			DPrintf("[VOTE] S%d *** GRANTED VOTE *** to S%d at T=%d, reset election deadline",
+				rf.me, args.CandidateId, rf.currentTerm)
+		}
 	} // reply term is kept as currentTerm
 
 }
@@ -302,13 +299,49 @@ func (rf *Raft) Start(command interface{}) (int, int, bool) {
 	rf.mu.Lock()
 	defer rf.mu.Unlock()
 
+	/* update by 2.4 remove here
 	index := -1
 	term := rf.currentTerm
 	isLeader := (rf.state == Leader)
+	*/
 
 	// Your code here (3B).
+	// 2.4 None Leader return false
+	if rf.state != Leader {
+		return -1, rf.currentTerm, false
+	}
 
-	return index, term, isLeader
+	// 2.4 add local log -> LogEntry
+	entry := LogEntry{
+		Term:    rf.currentTerm,
+		Command: command,
+	}
+	rf.log = append(rf.log, entry)
+	/* calculate index
+	GO: log is 0-based, but index is 1-based
+	assume: log[0] dummy entry --> new element at log[len-1] -> index = len-1
+	*/
+	newIndex := len(rf.log) - 1
+	term := rf.currentTerm
+
+	// update Leader's state
+	rf.matchIdx[rf.me] = newIndex
+	rf.nextIdx[rf.me] = newIndex + 1
+
+	// Debug
+	if DBG_LOG {
+		DPrintf("[START] S%d append cmd at idx=%d term=%d", rf.me, newIndex, term)
+	}
+
+	/*2.4 initate replication right away!
+	reuse sendHeartbeatsOnceLocked()
+		cannot block here, otherwise deadlock
+		--> for each peer init goroutine --> non-blocking
+	*/
+
+	rf.sendHeartbeatsOnceLocked()
+
+	return newIndex, term, true
 }
 
 // The tester doesn't halt goroutines created by Raft after each test,
@@ -402,7 +435,7 @@ func (rf *Raft) startElectionLocked() {
 				rf.me, peer, termAtStart, myIdx, myTerm)
 		}
 
-		// initiate goroutine for each RPC 
+		// initiate goroutine for each RPC
 		go func(server int, a *RequestVoteArgs, r *RequestVoteReply) {
 			ok := rf.sendRequestVote(server, a, r)
 			if !ok {
@@ -470,11 +503,11 @@ func (rf *Raft) startElectionLocked() {
 					// 1.6 send HB to each other now!
 					rf.sendHeartbeatsOnceLocked()
 
-					// start HB 
+					// start HB
 					termAtWin := rf.currentTerm
 					go rf.leaderHeartbeats(termAtWin)
 				}
-			} else {  // Debug logic: if not vote
+			} else { // Debug logic: if not vote
 				if DBG_VOTE {
 					DPrintf("[VOTE] S%d got REJECT from S%d at T=%d (reply.Term=%d)",
 						rf.me, server, rf.currentTerm, r.Term)
@@ -491,12 +524,13 @@ type AppendEntriesArgs struct {
 	LeaderId int
 
 	// 2.2 new add
-	// log replica 
-	revLogIndex int
-    PrevLogTerm  int
-    Entries      []LogEntry
+	// log replica
+	// 2.4 debug finallllll fix: AAAAAA！ all fault here!!!!!!!!
+	PrevLogIdx  int
+	PrevLogTerm int
+	Entries     []LogEntry
 
-    LeaderCommit int
+	LeaderCommit int
 }
 
 type AppendEntriesReply struct {
@@ -505,7 +539,7 @@ type AppendEntriesReply struct {
 
 	// 2.2 new add: reserver for quick downgrade
 	ConflictTerm  int
-    ConflictIndex int
+	ConflictIndex int
 }
 
 func (rf *Raft) sendAppendEntries(server int, args *AppendEntriesArgs, reply *AppendEntriesReply) bool {
@@ -521,7 +555,7 @@ func (rf *Raft) AppendEntries(args *AppendEntriesArgs, reply *AppendEntriesReply
 
 	//2.1 add
 	reply.ConflictTerm = -1
-    reply.ConflictIndex = 0
+	reply.ConflictIndex = 0
 
 	// debug
 	if DBG_HB || DBG_RPC {
@@ -540,7 +574,7 @@ func (rf *Raft) AppendEntries(args *AppendEntriesArgs, reply *AppendEntriesReply
 		return
 	}
 
-	// bigger term: accept and update 
+	// bigger term: accept and update
 	if args.Term > rf.currentTerm {
 
 		//rf.currentTerm = args.Term (updated by 1.6)
@@ -563,43 +597,43 @@ func (rf *Raft) AppendEntries(args *AppendEntriesArgs, reply *AppendEntriesReply
 
 	/* 2.2 new add:
 
-	*/
-	// check prevLogIndex / prevLogTerm 
+	 */
+	// check prevLogIndex / prevLogTerm
 	lastIdx, _ := rf.lastLogIndexTerm()
 
-	// if leader's prev index is beyond my last log 
+	// if leader's prev index is beyond my last log
 	// -> missing entries --》 fail
-	if args.PrevLogIndex > lastIdx {
+	if args.PrevLogIdx > lastIdx {
 		// basic conflict reply
 		reply.ConflictTerm = -1
 		reply.ConflictIndex = lastIdx + 1
 		if DBG_LOG {
 			DPrintf("[LOG] S%d AE prev too new: prevIdx=%d > myLast=%d -> fail, confIdx=%d",
-				rf.me, args.PrevLogIndex, lastIdx, reply.ConflictIndex)
+				rf.me, args.PrevLogIdx, lastIdx, reply.ConflictIndex)
 		}
 		return
 	}
 
 	// if prevIdx is in range & term ！match -> conflict
-	if args.PrevLogIndex >= 0 { // dummy entry
-		myPrevTerm := rf.log[args.PrevLogIndex].Term
+	if args.PrevLogIdx >= 0 { // dummy entry
+		myPrevTerm := rf.log[args.PrevLogIdx].Term
 		if myPrevTerm != args.PrevLogTerm {
 			//send back my term and index (not optimized)
 			reply.ConflictTerm = myPrevTerm
-			reply.ConflictIndex = args.PrevLogIndex
+			reply.ConflictIndex = args.PrevLogIdx
 			if DBG_LOG {
 				DPrintf("[LOG] S%d AE term mismatch: prev=(%d,%d) vs mine(%d,%d) -> fail, confTerm=%d confIdx=%d",
-					rf.me, args.LeaderId, args.PrevLogIndex, args.PrevLogTerm, args.PrevLogIndex, myPrevTerm,
+					rf.me, args.LeaderId, args.PrevLogIdx, args.PrevLogTerm, args.PrevLogIdx, myPrevTerm,
 					reply.ConflictTerm, reply.ConflictIndex)
 			}
 			return
 		}
 	}
 
-	// reach here means prev matches -->  align / append 
-	nextPos := args.PrevLogIndex + 1
+	// reach here means prev matches -->  align / append
+	nextPos := args.PrevLogIdx + 1
 	i := 0
-	// if mismatch, cut log 
+	// if mismatch, cut log
 	for i < len(args.Entries) && (nextPos+i) <= lastIdx {
 		if rf.log[nextPos+i].Term != args.Entries[i].Term {
 			if DBG_LOG {
@@ -611,7 +645,7 @@ func (rf *Raft) AppendEntries(args *AppendEntriesArgs, reply *AppendEntriesReply
 		}
 		i++
 	}
-	
+
 	for ; i < len(args.Entries); i++ {
 		rf.log = append(rf.log, args.Entries[i])
 	}
@@ -619,8 +653,14 @@ func (rf *Raft) AppendEntries(args *AppendEntriesArgs, reply *AppendEntriesReply
 	// refresh lastIdx
 	lastIdx, _ = rf.lastLogIndexTerm()
 
-	// use leaderCommit to move commitIndex forward 
-		if args.LeaderCommit < lastIdx {
+	/* 2.3 new
+	advance commit index only up to what really have
+	* recompute lastIdx, derive lastNewIndex = prev + len(entries)
+	* compute newCommit = min(LeaderCommit, lastNewIndex) when greater leaderocommit
+
+	deleted:
+	// use leaderCommit to move commitIndex forward
+	if args.LeaderCommit < lastIdx {
 			rf.commitIndex = args.LeaderCommit
 		} else {
 			rf.commitIndex = lastIdx
@@ -629,7 +669,28 @@ func (rf *Raft) AppendEntries(args *AppendEntriesArgs, reply *AppendEntriesReply
 			DPrintf("[LOG] S%d set commitIndex=%d (leaderCommit=%d, lastIdx=%d)",
 				rf.me, rf.commitIndex, args.LeaderCommit, lastIdx)
 		}
-	
+	*/
+	lastNewIndex := args.PrevLogIdx + len(args.Entries)
+	if lastNewIndex > lastIdx {
+		lastNewIndex = lastIdx
+	}
+
+	if args.LeaderCommit > rf.commitIndex {
+		// take min(LeaderCommit, lastNewIndex
+		newCommit := args.LeaderCommit
+		if lastNewIndex < newCommit {
+			newCommit = lastNewIndex
+		}
+		if newCommit > rf.commitIndex {
+			rf.commitIndex = newCommit
+			// debug
+			if DBG_LOG {
+				DPrintf("[LOG] S%d commitIndex=%d (leaderCommit=%d, lastNew=%d, lastIdx=%d)",
+					rf.me, rf.commitIndex, args.LeaderCommit, lastNewIndex, lastIdx)
+			}
+		}
+	}
+
 	reply.Success = true
 
 	// debug
@@ -639,7 +700,7 @@ func (rf *Raft) AppendEntries(args *AppendEntriesArgs, reply *AppendEntriesReply
 	}
 }
 
-// 1.4 HP: track term change 
+// 1.4 HP: track term change
 func (rf *Raft) leaderHeartbeats(term int) {
 	// if leader not same term
 	for {
@@ -666,39 +727,63 @@ func (rf *Raft) leaderHeartbeats(term int) {
 		// sending Heartbeats to other peers
 		numPeers := len(rf.peers)
 
-		/* 2.2 add feature: 
+		/* 2.2 add feature:
 		heartbeat ae with per-peer prev index and simple higher-term fallback
-		* grab lastIdx once and compute each peer’s prevIdx 
+		* grab lastIdx once and compute each peer’s prevIdx
 		* build AppendEntries with empty entries as heartbeat
 			--> fill in prevTerm and leaderCommit
 		* if the reply term >  mine --> step down to follower
-		*/ 
+		*/
 		for peer := 0; peer < numPeers; peer++ {
 			if peer == rf.me {
 				continue
 			}
 
+			/*commented by 2.4 debug
+			--> wrong message in struct
+			--> recover this part to see if works?
+			*/
 			// override with nextIndex[p]-1 if it looks valid
-			prevIdx := lastIdx
-            if rf.nextIndex != nil && p >= 0 && p < len(rf.nextIndex) && rf.nextIndex[p] > 0 {
-                prevIdx = rf.nextIndex[p] - 1
-            }
+			//lastIdx, _ := rf.lastLogIndexTerm()
+			nextIdx := rf.nextIdx[peer]
+			prevLogIndex := nextIdx - 1
+			// debug 2.4 prevIdx := lastIdx
 
-			if prevIdx < 0 { 
-				prevIdx = 0 
+			/* commented by 2.4 debug
+			if rf.nextIDX != nil && p >= 0 && p < len(rf.nextIDX) && rf.nextIDX[p] > 0 {
+			                prevIdx = rf.nextIDX[p] - 1
+			            if rf.nextIDX != nil && peer >= 0 && peer < len(rf.nextIDX) && rf.nextIDX[peer] > 0 {
+			                prevIdx = rf.nextIDX[peer] - 1
+			            }
+
+						if prevIdx < 0 {
+							prevIdx = 0
+						}
+						// this prevIdx's term
+			            prevTerm := rf.log[prevIdx].Term */
+
+			// 2.4 debug add new:
+			if prevLogIndex < 0 {
+				prevLogIndex = 0
 			}
-			// this prevIdx's term
-            prevTerm := rf.log[prevIdx].Term
 
+			// 2.4 debug calculate PrevLogTerm
+			prevLogTerm := 0
+			// 安全检查，防止越界
+			if prevLogIndex < len(rf.log) {
+				prevLogTerm = rf.log[prevLogIndex].Term
+			}
+
+			// core 2.4 debug for wrong Var
 			args := &AppendEntriesArgs{
 				Term:     rf.currentTerm,
 				LeaderId: rf.me,
 
-				// 2.2 add
-				PrevLogIndex: prevIdx,
-                PrevLogTerm: prevTerm,
-                Entries: nil,
-                LeaderCommit: rf.commitIndex,
+				// 2.2 add & 2.4 debug
+				PrevLogIdx:   prevLogIndex,
+				PrevLogTerm:  prevLogTerm,
+				Entries:      nil,
+				LeaderCommit: rf.commitIndex,
 			}
 			reply := &AppendEntriesReply{}
 
@@ -733,7 +818,7 @@ func (rf *Raft) leaderHeartbeats(term int) {
 
 					return
 				}
-				
+
 			}(peer, args, reply)
 		}
 		rf.mu.Unlock()
@@ -742,8 +827,10 @@ func (rf *Raft) leaderHeartbeats(term int) {
 
 // 2.2 new Helper: printing log
 func (rf *Raft) termAt(idx int) int {
-    if idx < 0 || idx >= len(rf.log) { return -1 }
-    return rf.log[idx].Term
+	if idx < 0 || idx >= len(rf.log) {
+		return -1
+	}
+	return rf.log[idx].Term
 }
 
 // The service or tester wants to create a Raft server. The ports
@@ -762,7 +849,7 @@ func Make(peers []*labrpc.ClientEnd, me int, applyCh chan ApplyMsg) *Raft {
 	// Your initialization code here (3A, 3B).
 	// 1.3 initialized as not voted yet == -1
 	rf.voteTo = -1
-	// 1.4 
+	// 1.4
 	rf.state = Follower
 	rf.currentTerm = 0
 
@@ -797,7 +884,7 @@ func randomizedElectionTimeout() time.Duration {
 }
 
 func (rf *Raft) resetElectionDeadline() {
-	// no lock 
+	// no lock
 	rf.electionDeadline = time.Now().Add(randomizedElectionTimeout())
 }
 
@@ -808,7 +895,7 @@ func (rf *Raft) lastLogIndexTerm() (int, int) {
 		return 0, 0
 	}
 	// 2.1 update: 1-based last log index
-	lastIdx := n -1
+	lastIdx := n - 1
 	//lastTerm := rf.log[n-1].Term
 	lastTerm := rf.log[lastIdx].Term
 	return lastIdx, lastTerm
@@ -827,9 +914,9 @@ func (rf *Raft) becomeFollowerLocked(term int) {
 	rf.resetElectionDeadline()
 
 	// 2.1 Update: downgrade as follower, clean leader-only txt
-	rf.nextIndex = nil
-    rf.matchIndex = nil
-	
+	rf.nextIdx = nil
+	rf.matchIdx = nil
+
 	// debug
 	if DBG_LEAD {
 		DPrintf("[LEAD] S%d become Follower: T %d -> %d, voteTo=-1, deadline=%v",
@@ -840,85 +927,140 @@ func (rf *Raft) becomeFollowerLocked(term int) {
 // 2.1 New helper - after winning major vote
 func (rf *Raft) initLeaderVolatileLocked() {
 	// init nextIndex/macthIndex after become leader
-    np := len(rf.peers)
-    rf.nextIndex = make([]int, np)
-    rf.matchIndex = make([]int, np)
+	np := len(rf.peers)
+	// 2.4 debug fix
+	rf.nextIdx = make([]int, np)
+	rf.matchIdx = make([]int, np)
 
-    lastIdx, _ := rf.lastLogIndexTerm()
-    for i := 0; i < np; i++ {
-        rf.nextIndex[i] = lastIdx + 1
-        rf.matchIndex[i] = 0
-    }
-    // macth own last log
-    rf.matchIndex[rf.me] = lastIdx
+	lastIdx, _ := rf.lastLogIndexTerm()
+	for i := 0; i < np; i++ {
+		rf.nextIdx[i] = lastIdx + 1
+		rf.matchIdx[i] = 0
+	}
+	// macth own last log
+	rf.matchIdx[rf.me] = lastIdx
 }
-
 
 // 1.6 Sent heartbeat when become leader
 func (rf *Raft) sendHeartbeatsOnceLocked() {
+	// 2.4 debug: remove locking -> Start already locked
+	/*
+		rf.mu.Lock()
+		defer rf.mu.Unlock()
+	*/
+
+	// 2.4 if state changed -> return
+	if rf.state != Leader {
+		return
+	}
+
 	// send heartbeat
-    term := rf.currentTerm
-    leaderId := rf.me
+	term := rf.currentTerm
+	leaderId := rf.me
 
 	//debug
 	if DBG_HB {
 		DPrintf("[HB] S%d immediate HB broadcast at T=%d (just became leader)", rf.me, term)
 	}
 
-    for peer := 0; peer < len(rf.peers); peer++ {
-        if peer == leaderId {
-            continue
-        }
+	for peer := 0; peer < len(rf.peers); peer++ {
+		if peer == leaderId {
+			continue
+		}
 
-		// 2.2: calc nextIndex based on prev
-		prevIdx := lastIdx
-        if rf.nextIndex != nil && peer >= 0 && peer < len(rf.nextIndex) && rf.nextIndex[peer] > 0 {
-            prevIdx = rf.nextIndex[peer] - 1
-        }
+		/*commented by 2.4 debug*/
+		/* // 2.2: calc nextIndex based on prev
+		   lastIdx, _ := rf.lastLogIndexTerm()
+		   prevIdx := lastIdx
+		   if rf.nextIDX != nil && peer >= 0 && peer < len(rf.nextIDX) && rf.nextIDX[peer] > 0 {
+		       prevIdx = rf.nextIDX[peer] - 1
+		   }
+		   prevTerm := rf.termAt(prevIdx) */
 
-        args := &AppendEntriesArgs{
-            Term: term,
-            LeaderId: leaderId,
+		// 2.4 new l0gic: which log to calc.
+		nextIdx := rf.nextIdx[peer]
+
+		// 2.4 when nextIndex < len(log) --> new log to send
+		// else: empty heartbeat
+		var entries []LogEntry
+		if nextIdx < len(rf.log) {
+			// slice latest log from nextIdx
+			entries = rf.log[nextIdx:]
+		} else {
+			entries = nil
+		}
+
+		prevLogIndex := nextIdx - 1
+		if prevLogIndex < 0 {
+			prevLogIndex = 0
+		}
+		prevLogTerm := rf.log[prevLogIndex].Term
+
+		args := &AppendEntriesArgs{
+			Term:     term,
+			LeaderId: leaderId,
 
 			// 2.2 new args
-			PrevLogIndex: prevIdx,
-            PrevLogTerm: prevTerm,
-            Entries: nil, // heartbeat
-            LeaderCommit: rf.commitIndex,
-
-        }
-        reply := &AppendEntriesReply{}
+			PrevLogIdx:   prevLogIndex,
+			PrevLogTerm:  prevLogTerm,
+			Entries:      entries, // heartbeat
+			LeaderCommit: rf.commitIndex,
+		}
+		reply := &AppendEntriesReply{}
 
 		// go routine for new term
-		// update in 2.2 
-        go func(server int, a *AppendEntriesArgs, r *AppendEntriesReply) {
-            ok := rf.sendAppendEntries(p, args, reply)
-			// change during debug! 
+		// update in 2.2
+		go func(server int, a *AppendEntriesArgs, r *AppendEntriesReply) {
+			// 2.4 debugging
+			if DBG_RPC {
+				DPrintf("[RPC] S%d -> S%d AE-Replicate entriesLen=%d", leaderId, server, len(args.Entries))
+			}
+
+			ok := rf.sendAppendEntries(server, a, r)
+			// change during debug!
 			// issue: ok == true -> RPC sucess -> sucess message
-            if !ok {
-				// debug
-				if DBG_RPC {
-					DPrintf("[RPC] S%d -> S%d HB-once timeout/no-reply T=%d", leaderId, p, term)
-				}
+			if !ok {
 				return
 			}
 
-            // unlock for scyn
-            rf.mu.Lock()
-            defer rf.mu.Unlock()
+			// unlock for scyn in new goroutine
+			rf.mu.Lock()
+			defer rf.mu.Unlock()
 
-            if reply.Term > rf.currentTerm {
+			// 2.4 check stale reply
+			if rf.currentTerm != a.Term || rf.state != Leader {
+				return
+			}
+
+			// find higher tern -> step down
+			if r.Term > rf.currentTerm {
 				// debug
 				if DBG_LEAD {
 					DPrintf("[LEAD] S%d loses leadership by reply T=%d from S%d",
-						leaderId, reply.Term, p)
+						leaderId, r.Term, server)
 				}
 				rf.becomeFollowerLocked(r.Term)
-                return
-                // 2.2 delete rf.currentTerm = reply.Term
-                // 2.2 delete  rf.state = Follower
-                // 2.2 deleter f.voteTo = -1
-            }
-        }(peer, args, reply)
-    }
+				return
+				// 2.2 delete rf.currentTerm = reply.Term
+				// 2.2 delete  rf.state = Follower
+				// 2.2 deleter f.voteTo = -1
+			}
+
+			// 2.4 result
+			if reply.Success {
+				// success --> update nextIndex & matchIndex
+				newMatch := a.PrevLogIdx + len(a.Entries)
+
+				if newMatch > rf.matchIdx[server] {
+					rf.matchIdx[server] = newMatch
+					rf.nextIdx[server] = newMatch + 1
+				}
+			} else {
+				// fail -> decrement nextIndex & retry
+				if rf.nextIdx[server] > 1 {
+					rf.nextIdx[server]--
+				}
+			}
+		}(peer, args, reply)
+	}
 }

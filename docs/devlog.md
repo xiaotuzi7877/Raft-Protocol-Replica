@@ -405,3 +405,46 @@ changes
 Notes
 *   This pattern (lock, copy data, unlock, process data) is key to avoiding deadlocks with channels while maintaining data consistency.
 *   The batching approach significantly improves efficiency when a follower is catching up or after a new leader commits many logs at once.
+
+Debug: FailAgree3B failure and slow log catch-up
+
+Goal / Thinking
+*   Test results:
+    *   TestBasicAgree3B: PASS ✅
+    *   TestRPCBytes3B: PASS ✅
+    *   TestFailAgree3B: FAIL ❌ (took 16.99s)
+*   The failure in `TestFailAgree3B` isn't a deadlock, because the test ran for a long time before failing. The error `one(106) failed to reach agreement` suggests it's either too slow or logic fails under network partition.
+*   Looking at the logs, found the key issue around 15:52:12.
+    *   `15:52:12.896278 [LOG] S2 AE prev too new: prevIdx=6 > myLast=1 -> fail, confIdx=2`
+    *   This means Leader S1 tried to send logs starting from index 6, but Follower S2's log only went up to index 1. S2 was way behind.
+*   My current logic for this mismatch is just `nextIdx--`.
+*   The problem: It took almost 5 seconds (from 12.89s to 17.20s) for S1 to find the correct matching point for S2. This linear back-off is way too slow, especially in an unreliable network with RPC drops and re-elections.
+*   By the time the leader finds the right index, the test is over or a new election has already disrupted the process.
+*   Bug is located in the `sendHeartbeatsOnceLocked` RPC reply handler, specifically the `else` block for unsuccessful `AppendEntries`.
+
+changes
+*   The plan is to implement "Fast Backup" optimization.
+
+1. Follower side (`AppendEntries` handler)
+*   When an `AppendEntries` RPC fails due to a log mismatch, provide better conflict information in the reply.
+*   Case 1: Follower's log is too short (`args.PrevLogIndex > lastIdx`).
+    *   Reply with `ConflictIndex = len(rf.log)`. This tells the leader exactly where to start next time.
+*   Case 2: Term mismatch at `args.PrevLogIndex`.
+    *   Reply with `ConflictTerm` set to the follower's term at that conflicting index.
+    *   Find the first index of that `ConflictTerm` in the follower's log and set `ConflictIndex` to that. This lets the leader skip all entries with that bad term.
+
+2. Leader side (RPC reply handler in `sendHeartbeatsOnceLocked`)
+*   On a failed reply, stop doing a simple `nextIdx--`.
+*   Read the `ConflictTerm` and `ConflictIndex` from the reply.
+*   If `ConflictTerm` is -1 (follower's log was just too short), directly set `rf.nextIdx[follower] = reply.ConflictIndex`.
+*   If `ConflictTerm` is valid, search its own log for the last entry with that term.
+    *   If found, set `nextIdx` to the index right after that.
+    *   If not found, just set `nextIdx` to the follower's `ConflictIndex`.
+
+Notes
+*   This change is crucial for performance when a follower has been partitioned for a long time and has a significantly diverged or shorter log.
+*   The simple `nextIdx--` is correct according to the paper, but too inefficient for the tests. The optimization is necessary.
+*   Need to be careful with the index arithmetic, especially with the 1-based indexing and the dummy log entry.
+
+** this is a PERFORMANCE ISSUE
+

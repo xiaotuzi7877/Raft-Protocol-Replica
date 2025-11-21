@@ -1,0 +1,93 @@
+=== RUN   TestBasicAgree3B
+01:34:31.080185 [TIMR] S0 init: state=0 term=0 voteTo=-1 HBT=130ms nextElection=2025-11-21 01:34:32.094171 -0500 EST m=+1.015959043
+01:34:31.080822 [TIMR] S1 init: state=0 term=0 voteTo=-1 HBT=130ms nextElection=2025-11-21 01:34:32.020809 -0500 EST m=+0.942597501
+01:34:31.080908 [TIMR] S2 init: state=0 term=0 voteTo=-1 HBT=130ms nextElection=2025-11-21 01:34:32.126896 -0500 EST m=+1.048683793
+Test (3B): basic agreement ...
+01:34:32.041858 [TIMR] S1 election timeout at T0 (deadline=2025-11-21 01:34:32.020809 -0500 EST m=+0.942597501) -> start election
+01:34:32.042043 [VOTE] S1 start election T=1 need=2 last=(idx=0,term=0)
+01:34:32.042074 [RPC] S1 -> S0 RequestVote send T=1 last=(0,0)
+01:34:32.042126 [RPC] S1 -> S2 RequestVote send T=1 last=(0,0)
+01:34:32.042722 [VOTE] S2 <- S1 RV args: T=1 last=(0,0) localT=0 voteTo=-1
+01:34:32.042783 [VOTE] S2 updates term: 0 -> 1 due to RV from S1
+01:34:32.042725 [VOTE] S0 <- S1 RV args: T=1 last=(0,0) localT=0 voteTo=-1
+01:34:32.042850 [VOTE] S0 updates term: 0 -> 1 due to RV from S1
+01:34:32.042822 [LEAD] S2 become Follower: T 0 -> 1, voteTo=-1, deadline=2025-11-21 01:34:32.820808 -0500 EST m=+1.742595710
+01:34:32.042915 [VOTE] S2 grants vote to S1 at T=1, reset election deadline=2025-11-21 01:34:32.820808 -0500 EST m=+1.742595710
+01:34:32.042962 [VOTE] S2 *** GRANTED VOTE *** to S1 at T=1, reset election deadline
+01:34:32.042887 [LEAD] S0 become Follower: T 0 -> 1, voteTo=-1, deadline=2025-11-21 01:34:32.968873 -0500 EST m=+1.890660835
+01:34:32.043010 [VOTE] S0 grants vote to S1 at T=1, reset election deadline=2025-11-21 01:34:32.968873 -0500 EST m=+1.890660835
+01:34:32.043044 [VOTE] S0 *** GRANTED VOTE *** to S1 at T=1, reset election deadline
+01:34:32.043132 [VOTE] S1 got VOTE from S0 at T=1 (votes=2/2)
+01:34:32.043163 [LEAD] S1 achieved majority at T=1 -> Leader (votes=2)
+01:34:32.043191 [HB] S1 immediate HB broadcast at T=1 (just became leader)
+01:34:32.043219 [VOTE] S1 got VOTE from S2 at T=1 (votes=3/2)
+01:34:32.043238 [RPC] S1 -> S0 AE-Replicate entriesLen=0
+01:34:32.043238 [RPC] S1 -> S2 AE-Replicate entriesLen=0
+01:34:32.043390 [HB] S0 <- S1 AE(heartbeat) T=1 localT=1 state=0
+01:34:32.043443 [TIMR] S0 accepted HB from S1 at T=1, reset election deadline=2025-11-21 01:34:32.972431 -0500 EST m=+1.894219501
+01:34:32.043421 [HB] S2 <- S1 AE(heartbeat) T=1 localT=1 state=0
+01:34:32.043521 [TIMR] S2 accepted HB from S1 at T=1, reset election deadline=2025-11-21 01:34:32.853509 -0500 EST m=+1.775297501
+01:34:32.090908 [START] S1 append cmd at idx=1 term=1
+01:34:32.090986 [HB] S1 immediate HB broadcast at T=1 (just became leader)
+01:34:32.091037 [RPC] S1 -> S2 AE-Replicate entriesLen=1
+01:34:32.091051 [RPC] S1 -> S0 AE-Replicate entriesLen=1
+01:34:32.091331 [HB] S0 <- S1 AE(heartbeat) T=1 localT=1 state=0
+01:34:32.091406 [TIMR] S0 accepted HB from S1 at T=1, reset election deadline=2025-11-21 01:34:33.074391 -0500 EST m=+1.996179126
+01:34:32.091334 [HB] S2 <- S1 AE(heartbeat) T=1 localT=1 state=0
+01:34:32.091529 [TIMR] S2 accepted HB from S1 at T=1, reset election deadline=2025-11-21 01:34:32.957514 -0500 EST m=+1.879302168
+01:34:32.091504 [LEAD] S1 advance commitIndex to 1 (majority reached)
+01:34:32.094220 [APPLY] S1 applied index 1 cmd 100
+01:34:32.094250 Tester: setting server 1 nextindex to 1 as first message starts at 1
+01:34:32.173883 [HB] S1 broadcast heartbeat at T=1
+01:34:32.174278 [HB] S0 <- S1 AE(heartbeat) T=1 localT=1 state=0
+01:34:32.174365 [LOG] S0 commitIndex=1 (leaderCommit=1, lastNew=1, lastIdx=1)
+01:34:32.174396 [TIMR] S0 accepted HB from S1 at T=1, reset election deadline=2025-11-21 01:34:33.10335 -0500 EST m=+2.025138126
+01:34:32.174279 [HB] S2 <- S1 AE(heartbeat) T=1 localT=1 state=0
+01:34:32.174529 [LOG] S2 commitIndex=1 (leaderCommit=1, lastNew=1, lastIdx=1)
+01:34:32.174550 [TIMR] S2 accepted HB from S1 at T=1, reset election deadline=2025-11-21 01:34:33.067517 -0500 EST m=+1.989305210
+01:34:32.177805 [APPLY] S0 applied index 1 cmd 100
+01:34:32.177827 [APPLY] S2 applied index 1 cmd 100
+01:34:32.177836 Tester: setting server 2 nextindex to 1 as first message starts at 1
+01:34:32.177958 Tester: setting server 0 nextindex to 1 as first message starts at 1
+01:34:32.193943 [START] S1 append cmd at idx=2 term=1
+01:34:32.194015 [HB] S1 immediate HB broadcast at T=1 (just became leader)
+01:34:32.194059 [RPC] S1 -> S2 AE-Replicate entriesLen=1
+01:34:32.194085 [RPC] S1 -> S0 AE-Replicate entriesLen=1
+01:34:32.194279 [HB] S2 <- S1 AE(heartbeat) T=1 localT=1 state=0
+01:34:32.194339 [TIMR] S2 accepted HB from S1 at T=1, reset election deadline=2025-11-21 01:34:33.076324 -0500 EST m=+1.998112210
+01:34:32.194360 [HB] S0 <- S1 AE(heartbeat) T=1 localT=1 state=0
+01:34:32.194470 [TIMR] S0 accepted HB from S1 at T=1, reset election deadline=2025-11-21 01:34:32.947455 -0500 EST m=+1.869243585
+01:34:32.194432 [LEAD] S1 advance commitIndex to 2 (majority reached)
+01:34:32.199498 [APPLY] S1 applied index 2 cmd 200
+01:34:32.304311 [HB] S1 broadcast heartbeat at T=1
+01:34:32.304654 [HB] S0 <- S1 AE(heartbeat) T=1 localT=1 state=0
+01:34:32.304744 [LOG] S0 commitIndex=2 (leaderCommit=2, lastNew=2, lastIdx=2)
+01:34:32.304773 [TIMR] S0 accepted HB from S1 at T=1, reset election deadline=2025-11-21 01:34:33.215729 -0500 EST m=+2.137517376
+01:34:32.304687 [HB] S2 <- S1 AE(heartbeat) T=1 localT=1 state=0
+01:34:32.304878 [LOG] S2 commitIndex=2 (leaderCommit=2, lastNew=2, lastIdx=2)
+01:34:32.304897 [TIMR] S2 accepted HB from S1 at T=1, reset election deadline=2025-11-21 01:34:33.103865 -0500 EST m=+2.025653335
+01:34:32.305933 [APPLY] S0 applied index 2 cmd 200
+01:34:32.305945 [APPLY] S2 applied index 2 cmd 200
+01:34:32.316254 [START] S1 append cmd at idx=3 term=1
+01:34:32.316310 [HB] S1 immediate HB broadcast at T=1 (just became leader)
+01:34:32.316340 [RPC] S1 -> S2 AE-Replicate entriesLen=1
+01:34:32.316344 [RPC] S1 -> S0 AE-Replicate entriesLen=1
+01:34:32.316507 [HB] S2 <- S1 AE(heartbeat) T=1 localT=1 state=0
+01:34:32.316555 [TIMR] S2 accepted HB from S1 at T=1, reset election deadline=2025-11-21 01:34:33.29754 -0500 EST m=+2.219328251
+01:34:32.316522 [HB] S0 <- S1 AE(heartbeat) T=1 localT=1 state=0
+01:34:32.316635 [LEAD] S1 advance commitIndex to 3 (majority reached)
+01:34:32.316634 [TIMR] S0 accepted HB from S1 at T=1, reset election deadline=2025-11-21 01:34:33.320622 -0500 EST m=+2.242410210
+01:34:32.326951 [APPLY] S1 applied index 3 cmd 300
+01:34:32.434747 [HB] S1 broadcast heartbeat at T=1
+01:34:32.435118 [HB] S2 <- S1 AE(heartbeat) T=1 localT=1 state=0
+01:34:32.435221 [LOG] S2 commitIndex=3 (leaderCommit=3, lastNew=3, lastIdx=3)
+01:34:32.435257 [TIMR] S2 accepted HB from S1 at T=1, reset election deadline=2025-11-21 01:34:33.279205 -0500 EST m=+2.200993501
+01:34:32.435127 [HB] S0 <- S1 AE(heartbeat) T=1 localT=1 state=0
+01:34:32.435368 [LOG] S0 commitIndex=3 (leaderCommit=3, lastNew=3, lastIdx=3)
+01:34:32.435388 [TIMR] S0 accepted HB from S1 at T=1, reset election deadline=2025-11-21 01:34:33.216355 -0500 EST m=+2.138142960
+01:34:32.442292 [APPLY] S2 applied index 3 cmd 300
+01:34:32.442310 [APPLY] S0 applied index 3 cmd 300
+  ... Passed --   1.4  3   16    4626    3
+--- PASS: TestBasicAgree3B (1.38s)
+PASS
+ok  	cs351/raft	1.900s

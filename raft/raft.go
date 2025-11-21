@@ -78,8 +78,9 @@ type LogEntry struct {
 type Raft struct {
 	mu    sync.Mutex          // Lock to protect shared access to this peer's state
 	peers []*labrpc.ClientEnd // RPC end points of all peers
-	me    int                 // This peer's index into peers[]
-	dead  int32               // Set by Kill()
+
+	me   int   // This peer's index into peers[]
+	dead int32 // Set by Kill()
 
 	/* Your data here (3A, 3B).
 	// Look at the paper's Figure 2 for a description of what
@@ -622,7 +623,7 @@ func (rf *Raft) AppendEntries(args *AppendEntriesArgs, reply *AppendEntriesReply
 			reply.ConflictTerm = myPrevTerm
 			reply.ConflictIndex = args.PrevLogIdx
 			if DBG_LOG {
-				DPrintf("[LOG] S%d AE term mismatch: prev=(%d,%d) vs mine(%d,%d) -> fail, confTerm=%d confIdx=%d",
+				DPrintf("[LOG] S%d AE term mismatch from leader %d: prev=(%d,%d) vs mine(%d,%d) -> fail, confTerm=%d confIdx=%d",
 					rf.me, args.LeaderId, args.PrevLogIdx, args.PrevLogTerm, args.PrevLogIdx, myPrevTerm,
 					reply.ConflictTerm, reply.ConflictIndex)
 			}

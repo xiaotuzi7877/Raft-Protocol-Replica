@@ -844,6 +844,11 @@ func Make(peers []*labrpc.ClientEnd, me int, applyCh chan ApplyMsg) *Raft {
 	rf := &Raft{}
 	rf.peers = peers
 	rf.me = me
+	// 2.5 added
+	rf.applyCh = applyCh
+
+	// Your initialization code here (2A, 2B, 2C).
+
 	// 1.5 debug: reserve for 1B
 
 	// Your initialization code here (3A, 3B).
@@ -855,6 +860,12 @@ func Make(peers []*labrpc.ClientEnd, me int, applyCh chan ApplyMsg) *Raft {
 
 	// 1.4 set heartbeat
 	rf.HBinterval = 130 * time.Millisecond
+
+	// 2.5 initialize log with dummy entry at index 0
+	if len(rf.log) == 0 {
+		rf.log = append(rf.log, LogEntry{Term: 0})
+	}
+
 	rf.resetElectionDeadline()
 
 	// debug
@@ -866,7 +877,49 @@ func Make(peers []*labrpc.ClientEnd, me int, applyCh chan ApplyMsg) *Raft {
 	// 1.4 check election needed?
 	go rf.ticker()
 
+	// 2.5 start goroutine
+	go rf.checkIfStale()
+
 	return rf
+}
+
+/*
+2.5 new HP: a dead loop check if lastApplied < commitIndex
+if yes, apply to state machine via applyCh
+*/
+func (rf *Raft) checkIfStale() {
+	for !rf.killed() {
+		rf.mu.Lock()
+
+		// if update  to newst commitIndex --> unlock & sleep
+		if rf.lastApplied >= rf.commitIndex {
+			rf.mu.Unlock()
+			// wait for some time
+			time.Sleep(10 * time.Millisecond)
+			continue
+		}
+
+		rf.lastApplied++
+
+		// fetch log content to send
+		msg := ApplyMsg{
+			CommandValid: true,
+			Command:      rf.log[rf.lastApplied].Command,
+			CommandIndex: rf.lastApplied,
+		}
+
+		// debug
+		if DBG_LOG {
+			DPrintf("[APPL] S%d apply log at idx=%d term=%d cmd=%v",
+				rf.me, rf.lastApplied, rf.log[rf.lastApplied].Term, rf.log[rf.lastApplied].Command)
+		}
+
+		rf.mu.Unlock()
+
+		// send to applyCh without lock!!!
+		rf.applyCh <- msg
+
+	}
 }
 
 // 1.4 HP random timeout Election & reset func
@@ -1055,6 +1108,45 @@ func (rf *Raft) sendHeartbeatsOnceLocked() {
 					rf.matchIdx[server] = newMatch
 					rf.nextIdx[server] = newMatch + 1
 				}
+
+				/* 2.5 new: check the leader commit
+				brute force N until:
+				1. N>commitIndex
+				2. majority matchIdx >= N
+				3. log[N].Term == currentTerm
+				then update commitIndex = N
+				*/
+				lastLogIdx := len(rf.log) - 1
+
+				for N := lastLogIdx; N > rf.commitIndex; N-- {
+
+					// how many copy index N
+					count := 1
+					for i := 0; i < len(rf.peers); i++ {
+						if i == rf.me {
+							continue
+						}
+						if rf.matchIdx[i] >= N {
+							count++
+						}
+					}
+
+					// if over half:
+					if count > len(rf.peers)/2 {
+						// submit only when log[N].Term == currentTerm
+						if rf.log[N].Term == rf.currentTerm {
+							rf.commitIndex = N
+
+							// debug
+							if DBG_LEAD {
+								DPrintf("[LEAD] S%d advance commitIndex to %d (majority reached)",
+									rf.me, rf.commitIndex)
+							}
+						}
+						break
+					}
+				}
+
 			} else {
 				// fail -> decrement nextIndex & retry
 				if rf.nextIdx[server] > 1 {

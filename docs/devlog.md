@@ -346,3 +346,41 @@ Notes
 *   Variable name confusion. Mixed up PrevLogIdx and PrevLogIndex. Compiler errors helped fix it by aligning with struct definitions.
 *   Closure variable trap in the for loop. Almost used the loop's `args` variable directly in the go func.
     *   Fixed by passing args and reply as parameters to the goroutine, ensuring each gets its own copy.
+
+2.5 Leader's Commit Logic & Apply Channel
+
+Goal / Thinking
+*   Raft can elect and append entries, but doesn't know when an entry is "committed". Also needs to send committed commands to the upper layer.
+*   Two main problems to solve based on Figure 2.
+*   First, how does the leader update its commitIndex?
+    *   Have the matchIdx array, which tracks follower progress.
+    *   Logic should be: find an index N that is replicated on a majority of nodes. And log[N] must be from the current term. Then, commitIndex can be advanced to N.
+    *   How to find the majority index? Sorting matchIdx to find the median seems elegant, but maybe too complex for now.
+    *   A simpler, brute-force way: iterate backwards from the end of the log. For each index N, check if it meets the majority condition.
+*   Second, how to send committed logs to applyCh?
+    *   Cannot send to the channel while holding the main lock (rf.mu). The send could block, causing a deadlock for the whole Raft node.
+    *   Solution: a dedicated background goroutine.
+    *   How does this goroutine know when to wake up? `sync.Cond` is the standard, but looks complicated.
+    *   Compromise: use polling. An infinite loop that checks for work and then sleeps for ~10ms. Less efficient, but much simpler and safer to implement correctly.
+
+changes
+1. Leader commit logic (in sendHeartbeatsOnceLocked)
+*   In the RPC reply handler, after a successful AppendEntries reply.
+*   After updating the follower's matchIdx, add a new block to try advancing the leader's commitIndex.
+*   The logic: loop backwards from the last log index down to the current commitIndex.
+*   For each index N, count how many peers have matchIdx[i] >= N.
+*   If a majority is found AND log[N].Term == currentTerm, update commitIndex = N and break the loop.
+
+2. Applier goroutine
+*   New helper function: `checkIfStale()` (or `applier()`).
+*   An infinite loop that runs in the background.
+*   Inside the loop: lock, check if lastApplied < commitIndex.
+*   If not behind, unlock and sleep for a short duration (e.g., 10ms).
+*   If behind: increment lastApplied, get the log entry, then critically, **unlock** before sending the ApplyMsg to applyCh.
+
+3. Initialization in Make()
+*   Start the applier goroutine: `go rf.checkIfStale()`.
+
+Notes
+*   The term check is critical. Initially forgot the `log[N].Term == rf.currentTerm` condition. Without it, a leader could wrongly commit an entry from a previous term. This would violate safety rules.
+*   Deadlock fear is real. In the applier, unlocking *before* the channel send is non-negotiable. If the channel blocks while the lock is held, the entire Raft node freezes. Took a bit to debug this thought process.

@@ -384,3 +384,24 @@ changes
 Notes
 *   The term check is critical. Initially forgot the `log[N].Term == rf.currentTerm` condition. Without it, a leader could wrongly commit an entry from a previous term. This would violate safety rules.
 *   Deadlock fear is real. In the applier, unlocking *before* the channel send is non-negotiable. If the channel blocks while the lock is held, the entire Raft node freezes. Took a bit to debug this thought process.
+
+Debug: applyCh deadlock risk & efficiency optimization
+
+*   Problem found: sending ApplyMsg directly can block the main logic.
+*   Initial idea of a background goroutine had a major flaw. If it holds the lock (rf.mu) while writing to applyCh, and the channel is full (tester is slow), the whole system deadlocks. The tester might try to call GetState(), which also needs the lock.
+*   The operations must be decoupled. Reading the log needs a lock, sending to the channel must not.
+*   Also, if lastApplied is 100 entries behind commitIndex, locking and unlocking 100 times is very inefficient. Should be done in a batch.
+
+changes
+1. New `checkIfStale` goroutine
+*   This is a standalone, polling-based applier.
+*   Batch copy: Inside a lock, if lastApplied < commitIndex, copy all log entries in the range [lastApplied+1, commitIndex] to a temporary local slice (`msgs`).
+*   Immediate update: Still inside the lock, update lastApplied to the new commitIndex value.
+*   Unlock and send: After unlocking, iterate through the local `msgs` slice and send each message to applyCh. This prevents blocking the main Raft state machine.
+
+1. Initialization in `Make()`
+*   Start the new goroutine: `go rf.checkIfStale()`.
+
+Notes
+*   This pattern (lock, copy data, unlock, process data) is key to avoiding deadlocks with channels while maintaining data consistency.
+*   The batching approach significantly improves efficiency when a follower is catching up or after a new leader commits many logs at once.

@@ -889,7 +889,16 @@ if yes, apply to state machine via applyCh
 */
 func (rf *Raft) checkIfStale() {
 	for !rf.killed() {
+		// 2.5 debug: prevent full cpu
+		time.Sleep(10 * time.Millisecond)
 		rf.mu.Lock()
+
+		/* 2.5 DEBUG!
+		now: lock -> copy -> unlock -> send -> lock -> copy
+		this definietly leads to high capacity of CPU, too heacy!
+
+		so reduce workflow, copy multiple log under lock, then unlock -> send multiple
+
 
 		// if update  to newst commitIndex --> unlock & sleep
 		if rf.lastApplied >= rf.commitIndex {
@@ -918,6 +927,39 @@ func (rf *Raft) checkIfStale() {
 
 		// send to applyCh without lock!!!
 		rf.applyCh <- msg
+		*/
+
+		if rf.lastApplied < rf.commitIndex {
+			// lastApplied, commitIndex --> send all log
+			var msgs []ApplyMsg
+			start := rf.lastApplied + 1
+			end := rf.commitIndex
+
+			// struct message
+			for i := start; i <= end; i++ {
+				msg := ApplyMsg{
+					CommandValid: true,
+					Command:      rf.log[i].Command,
+					CommandIndex: i, // indedx of log
+				}
+				msgs = append(msgs, msg)
+			}
+
+			// update lastApplied
+			rf.lastApplied = end
+			rf.mu.Unlock()
+
+			// send
+			for _, msg := range msgs {
+				rf.applyCh <- msg
+				// Debug
+				if DBG_LOG {
+					DPrintf("[APPLY] S%d applied index %d cmd %v", rf.me, msg.CommandIndex, msg.Command)
+				}
+			}
+		} else {
+			rf.mu.Unlock()
+		}
 
 	}
 }

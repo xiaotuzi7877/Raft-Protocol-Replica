@@ -616,12 +616,22 @@ func (rf *Raft) AppendEntries(args *AppendEntriesArgs, reply *AppendEntriesReply
 	}
 
 	// if prevIdx is in range & term ！match -> conflict
-	if args.PrevLogIdx >= 0 { // dummy entry
+	/* debug 2.6!!! Time out issue
+	directly telll Leader len(log) to locate me next time
+	--》 using ConfictIndex instead of ++ nextIndex by RPC
+	*/
+	if args.PrevLogIdx > 0 { // dummy entry
 		myPrevTerm := rf.log[args.PrevLogIdx].Term
 		if myPrevTerm != args.PrevLogTerm {
 			//send back my term and index (not optimized)
 			reply.ConflictTerm = myPrevTerm
-			reply.ConflictIndex = args.PrevLogIdx
+			// remove by 2.6 debug: reply.ConflictIndex = args.PrevLogIdx
+			idx := args.PrevLogIdx // 2.6 back up inside log --> start of this term
+			for idx > 0 && rf.log[idx].Term == myPrevTerm {
+				idx--
+			}
+			reply.ConflictIndex = idx + 1
+
 			if DBG_LOG {
 				DPrintf("[LOG] S%d AE term mismatch from leader %d: prev=(%d,%d) vs mine(%d,%d) -> fail, confTerm=%d confIdx=%d",
 					rf.me, args.LeaderId, args.PrevLogIdx, args.PrevLogTerm, args.PrevLogIdx, myPrevTerm,
@@ -1142,28 +1152,17 @@ func (rf *Raft) sendHeartbeatsOnceLocked() {
 				// 2.2 deleter f.voteTo = -1
 			}
 
-			// 2.4 result
+			/*2.7 DEBUGL: carry follower conflict hints to jump back quicker */
 			if reply.Success {
-				// success --> update nextIndex & matchIndex
 				newMatch := a.PrevLogIdx + len(a.Entries)
-
 				if newMatch > rf.matchIdx[server] {
 					rf.matchIdx[server] = newMatch
 					rf.nextIdx[server] = newMatch + 1
 				}
 
-				/* 2.5 new: check the leader commit
-				brute force N until:
-				1. N>commitIndex
-				2. majority matchIdx >= N
-				3. log[N].Term == currentTerm
-				then update commitIndex = N
-				*/
 				lastLogIdx := len(rf.log) - 1
-
 				for N := lastLogIdx; N > rf.commitIndex; N-- {
-
-					// how many copy index N
+					// count replica number
 					count := 1
 					for i := 0; i < len(rf.peers); i++ {
 						if i == rf.me {
@@ -1173,17 +1172,11 @@ func (rf *Raft) sendHeartbeatsOnceLocked() {
 							count++
 						}
 					}
-
-					// if over half:
 					if count > len(rf.peers)/2 {
-						// submit only when log[N].Term == currentTerm
 						if rf.log[N].Term == rf.currentTerm {
 							rf.commitIndex = N
-
-							// debug
 							if DBG_LEAD {
-								DPrintf("[LEAD] S%d advance commitIndex to %d (majority reached)",
-									rf.me, rf.commitIndex)
+								DPrintf("[LEAD] S%d advance commitIndex to %d", rf.me, rf.commitIndex)
 							}
 						}
 						break
@@ -1191,9 +1184,51 @@ func (rf *Raft) sendHeartbeatsOnceLocked() {
 				}
 
 			} else {
-				// fail -> decrement nextIndex & retry
-				if rf.nextIdx[server] > 1 {
-					rf.nextIdx[server]--
+				//Debug 2.7 add: Fail -> Optimized Backtracking (US10)
+
+				/* Optimization Logic!
+				    not nextIdx-- --> ConflictTerm/Index from Follower.
+
+				   1.Follower len < Leader len (ConflictTerm = -1)
+				           -> Simply set nextIdx = ConflictIndex
+
+				   2. Term mismatch (Follower has valid ConflictTerm)
+				           -> search Leader's log's ConflictTerm.
+				           -> found: set nextIdx to be just AFTER the last entry of that term.
+				           -> NOT found: skip Follower's whole term -> nextIdx = ConflictIndex.
+				*/
+
+				// 1.
+				if r.ConflictTerm == -1 {
+					rf.nextIdx[server] = r.ConflictIndex
+				} else {
+					// 2. search for ConflictTerm in my log
+					lastEntryInTerm := -1
+
+					for i := len(rf.log) - 1; i >= 0; i-- {
+						if rf.log[i].Term == r.ConflictTerm {
+							lastEntryInTerm = i
+							break
+						}
+					}
+
+					if lastEntryInTerm != -1 {
+						rf.nextIdx[server] = lastEntryInTerm + 1
+					} else {
+						// don't have this term --> follower's whole term is garbage
+						rf.nextIdx[server] = r.ConflictIndex
+					}
+				}
+
+				// Safety Check:
+				if rf.nextIdx[server] < 1 {
+					rf.nextIdx[server] = 1
+				}
+
+				// Debug
+				if DBG_LOG {
+					DPrintf("[LOG] S%d <- S%d Conflict: T=%d Idx=%d. Adjusted nextIdx to %d",
+						leaderId, server, r.ConflictTerm, r.ConflictIndex, rf.nextIdx[server])
 				}
 			}
 		}(peer, args, reply)

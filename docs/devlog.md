@@ -446,5 +446,61 @@ Notes
 *   The simple `nextIdx--` is correct according to the paper, but too inefficient for the tests. The optimization is necessary.
 *   Need to be careful with the index arithmetic, especially with the 1-based indexing and the dummy log entry.
 
+Debug2。6: Follower-side Fast Backup Logic
+
+Goal / Thinking
+*   To fix the slow catch-up, the follower needs to give the leader better hints when rejecting an AppendEntries RPC.
+*   The previous implementation was too "honest", only replying `Success = false`. It's like saying "wrong" in a guessing game without saying "higher" or "lower".
+*   The solution is to properly use `ConflictIndex` and `ConflictTerm` in the reply. This gives the leader a clue to "jump" back instead of stepping back one by one.
+*   Two main scenarios to handle on the follower side.
+
+changes
+1. Follower's `AppendEntries` handler in `raft.go`
+*   **Case A: Follower's log is too short.**
+    *   Condition: `args.PrevLogIndex > lastIdx`.
+    *   Action: Tell the leader the actual end of my log.
+    *   Reply fields: `ConflictIndex = len(rf.log)`, `ConflictTerm = -1`.
+
+*   **Case B: Term mismatch at `PrevLogIndex`.**
+    *   Condition: `rf.log[args.PrevLogIndex].Term != args.PrevLogTerm`.
+    *   Action: This means the leader has a different history. To speed things up, find the first entry in the follower's conflicting term and tell the leader to jump back before that.
+    *   Reply fields:
+        *   `ConflictTerm` = the follower's term at `args.PrevLogIndex`.
+        *   `ConflictIndex` = the index of the first entry in that conflicting term (found by iterating backwards).
+
+Notes
+*   This change makes the follower "smarter". It now provides precise coordinates for the leader.
+*   For example, if the leader sends an entry for index 10, but the follower only has up to index 2, instead of 8 RPC round trips, the follower can now reply with `ConflictIndex = 3`. The leader should then know to try from index 3 next.
+*   **Next Step**: The follower is now providing the hints, but the leader's `sendHeartbeatsOnceLocked` logic still does a simple `nextIdx--`. The next task is to make the leader understand and use these new hints.
 ** this is a PERFORMANCE ISSUE
 
+2.7 DEBUG - Solving Log Sync "Crawling" (Step 2: Leader Side)
+
+Goal / Thinking
+*   The missing piece: Follower is now providing `ConflictIndex` and `ConflictTerm`, but the Leader is still a "deaf man," ignoring the hints and just doing `nextIdx--`.
+*   The goal is to modify the Leader's RPC reply handler to use this conflict information for a direct jump, instead of stepping back one by one.
+
+changes
+1. Leader's `sendHeartbeatsOnceLocked` callback
+*   The `else` block for when `reply.Success == false` is completely replaced.
+*   The old, inefficient `nextIdx--` logic is removed.
+*   New logic implemented to handle two main cases based on the follower's reply:
+
+    *   **Case A: Follower log too short.**
+        *   Condition: `r.ConflictTerm == -1`.
+        *   Action: Directly trust the follower. Set `rf.nextIdx[server] = r.ConflictIndex`.
+
+    *   **Case B: Term mismatch.**
+        *   Condition: Follower provides a valid `r.ConflictTerm`.
+        *   Action: Search own log backwards for an entry with `r.ConflictTerm`.
+        *   If found: The leader might share that history. Set `nextIdx` to the index *after* the last entry of that term to try to align.
+        *   If not found: The follower's conflicting term is entirely untrusted. Jump back past it by setting `nextIdx = r.ConflictIndex`.
+
+*   A safety check `if rf.nextIdx[server] < 1 { rf.nextIdx[server] = 1 }` was added to prevent `nextIdx` from becoming invalid.
+
+Notes
+*   **Verification:**
+    *   Before: `TestFailAgree3B` failed at 16.99s due to slow log sync.
+    *   After: `TestFailAgree3B` and `TestUnreliableAgree3B` now pass quickly (e.g., ~2.03s for UnreliableAgree).
+*   The fast backup mechanism is confirmed to be highly effective. The leader can now rapidly find the correct log index and synchronize logs even in an unreliable network.
+*   Final result: All 3B tests pass, with a total time far below the 600s limit (`ok cs351/raft 53.007s`).
